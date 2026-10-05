@@ -1,7 +1,3 @@
-/* ==========================================================================
-   AUTHENTICATION & BESPOKE THEME ENHANCEMENTS (PURE CSS)
-   ========================================================================== */
-
 body.auth-page {
   background: var(--slate-950);
   background-image: 
@@ -42,7 +38,6 @@ body.auth-page {
   }
 }
 
-/* Left Showcase Panel */
 .auth-showcase-panel {
   padding: 3.5rem 3rem;
   background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.9));
@@ -125,7 +120,6 @@ body.auth-page {
   color: var(--slate-500);
 }
 
-/* Right Form Panel */
 .auth-form-panel {
   padding: 3.5rem 3rem;
   display: flex;
@@ -186,7 +180,6 @@ body.auth-page {
   color: var(--white);
 }
 
-/* Password Strength Indicator */
 .pw-strength-bar {
   display: flex;
   gap: 4px;
@@ -225,7 +218,6 @@ body.auth-page {
   color: var(--emerald-500);
 }
 
-/* Demo Credentials Pill */
 .demo-badge-card {
   margin-top: 1.5rem;
   padding: 0.85rem 1rem;

@@ -1,7 +1,3 @@
-/**
- * PulseCRM Authentication Page Scripts
- */
-
 function togglePasswordVisibility(inputId, btn) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -39,7 +35,6 @@ function validateRegisterForm() {
     const hasNum = /[0-9]/.test(val);
     const hasSpec = /[!@#$%^&*]/.test(val);
 
-    // Update Rule Items
     const ruleLen = document.getElementById('ruleLen');
     const ruleUpper = document.getElementById('ruleUpper');
     const ruleNum = document.getElementById('ruleNum');
@@ -62,7 +57,6 @@ function validateRegisterForm() {
         ruleSpec.querySelector('i').className = hasSpec ? 'bi bi-check-circle-fill' : 'bi bi-circle';
     }
 
-    // Calculate Strength (0-4)
     let score = 0;
     if (hasLen) score++;
     if (hasUpper) score++;
@@ -82,7 +76,6 @@ function validateRegisterForm() {
         }
     }
 
-    // Check Match if p2 has value
     if (p2 && p2.value) {
         const matches = p1.value === p2.value;
         if (matchError) matchError.classList.toggle('d-none', matches);

@@ -1,8 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
 
-/* --- Root Design Tokens --- */
 :root {
-  /* Brand Palette */
   --brand-50:  #eef2ff;
   --brand-100: #e0e7ff;
   --brand-200: #c7d2fe;
@@ -14,7 +12,6 @@
   --brand-800: #3730a3;
   --brand-900: #312e81;
 
-  /* Neutral Slate Palette */
   --slate-950: #090d16;
   --slate-900: #0f172a;
   --slate-850: #131d35;
@@ -29,7 +26,6 @@
   --slate-50:  #f8fafc;
   --white:     #ffffff;
 
-  /* Semantic Accents */
   --emerald-500: #10b981;
   --emerald-600: #059669;
   --emerald-bg:  #ecfdf5;
@@ -55,7 +51,6 @@
   --violet-bg:   #f5f3ff;
   --violet-border:#ddd6fe;
 
-  /* Surfaces & Canvas */
   --app-bg:       #f6f8fb;
   --card-bg:      #ffffff;
   --card-bg-subtle: #fafbfd;
@@ -65,7 +60,6 @@
   --text-muted:   #64748b;
   --text-dim:     #94a3b8;
 
-  /* Shadows & Depth */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
   --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
@@ -73,11 +67,9 @@
   --shadow-xl: 0 20px 32px -6px rgba(15, 23, 42, 0.12), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
   --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.2);
 
-  /* Typography */
   --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Layout */
   --sidebar-w: 260px;
   --topbar-h: 70px;
   --radius-sm: 6px;
@@ -92,7 +84,6 @@
   --transition-bounce: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* --- Global Reset & Base --- */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -145,14 +136,12 @@ input, button, select, textarea {
   font-size: inherit;
 }
 
-/* --- App Shell Layout --- */
 .app-shell {
   display: flex;
   min-height: 100vh;
   position: relative;
 }
 
-/* Sidebar Navigation */
 .sidebar {
   width: var(--sidebar-w);
   background: var(--slate-950);
@@ -337,7 +326,6 @@ input, button, select, textarea {
   font-size: 0.72rem;
 }
 
-/* Main Content Area */
 .main-layout {
   flex: 1;
   margin-left: var(--sidebar-w);
@@ -348,7 +336,6 @@ input, button, select, textarea {
   background-color: var(--app-bg);
 }
 
-/* Top Sticky Navigation Bar */
 .top-navbar {
   height: var(--topbar-h);
   background: rgba(255, 255, 255, 0.88);
@@ -382,6 +369,7 @@ input, button, select, textarea {
   cursor: pointer;
   transition: all var(--transition-fast);
 }
+
 .mobile-nav-toggle:hover {
   background: var(--slate-100);
 }
@@ -450,6 +438,7 @@ input, button, select, textarea {
   cursor: pointer;
   transition: all var(--transition-fast);
 }
+
 .btn-logout:hover {
   background: var(--rose-500);
   color: var(--white);
@@ -457,7 +446,6 @@ input, button, select, textarea {
   transform: translateY(-1px);
 }
 
-/* Content Container */
 .page-wrapper {
   flex: 1;
   padding: 2rem;
@@ -466,7 +454,6 @@ input, button, select, textarea {
   margin: 0 auto;
 }
 
-/* --- Messages / Toast Banners --- */
 .messages-wrapper {
   margin-bottom: 1.5rem;
 }
@@ -505,11 +492,13 @@ input, button, select, textarea {
   color: #9f1239;
   border: 1px solid var(--rose-border);
 }
+
 .crm-alert.alert-warning {
   background: var(--amber-bg);
   color: #92400e;
   border: 1px solid var(--amber-border);
 }
+
 .crm-alert.alert-info {
   background: var(--sky-bg);
   color: #075985;
@@ -524,13 +513,10 @@ input, button, select, textarea {
   cursor: pointer;
   font-size: 1.1rem;
 }
+
 .alert-close-btn:hover {
   opacity: 1;
 }
-
-/* ==========================================================================
-   CARDS ARCHITECTURE
-   ========================================================================== */
 
 .crm-card {
   background: var(--card-bg);
@@ -584,7 +570,6 @@ input, button, select, textarea {
   justify-content: space-between;
 }
 
-/* Page Headers & Eyebrows */
 .view-header {
   display: flex;
   align-items: flex-end;
@@ -629,10 +614,6 @@ input, button, select, textarea {
   gap: 0.65rem;
   flex-wrap: wrap;
 }
-
-/* ==========================================================================
-   STAT & KPI METRIC CARDS
-   ========================================================================== */
 
 .kpi-grid {
   display: grid;
@@ -714,36 +695,35 @@ input, button, select, textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* KPI Variant Accents */
 .kpi-indigo {
   --kpi-accent: var(--brand-500);
   --kpi-icon-bg: var(--brand-50);
   --kpi-icon-color: var(--brand-600);
 }
+
 .kpi-emerald {
   --kpi-accent: var(--emerald-500);
   --kpi-icon-bg: var(--emerald-bg);
   --kpi-icon-color: var(--emerald-600);
 }
+
 .kpi-amber {
   --kpi-accent: var(--amber-500);
   --kpi-icon-bg: var(--amber-bg);
   --kpi-icon-color: var(--amber-600);
 }
+
 .kpi-rose {
   --kpi-accent: var(--rose-500);
   --kpi-icon-bg: var(--rose-bg);
   --kpi-icon-color: var(--rose-600);
 }
+
 .kpi-sky {
   --kpi-accent: var(--sky-500);
   --kpi-icon-bg: var(--sky-bg);
   --kpi-icon-color: var(--sky-600);
 }
-
-/* ==========================================================================
-   BUTTONS SYSTEM (PURE CSS)
-   ========================================================================== */
 
 .btn {
   display: inline-flex;
@@ -774,6 +754,7 @@ input, button, select, textarea {
   border-color: var(--brand-600);
   box-shadow: 0 2px 8px rgba(79, 70, 229, 0.25);
 }
+
 .btn-primary:hover {
   background: var(--brand-700);
   border-color: var(--brand-700);
@@ -787,6 +768,7 @@ input, button, select, textarea {
   color: var(--white);
   border-color: var(--slate-900);
 }
+
 .btn-dark:hover {
   background: var(--slate-800);
   color: var(--white);
@@ -799,6 +781,7 @@ input, button, select, textarea {
   border-color: var(--border-strong);
   box-shadow: var(--shadow-xs);
 }
+
 .btn-secondary:hover {
   background: var(--slate-50);
   color: var(--slate-900);
@@ -810,6 +793,7 @@ input, button, select, textarea {
   color: var(--slate-600);
   border-color: transparent;
 }
+
 .btn-ghost:hover {
   background: var(--slate-100);
   color: var(--slate-900);
@@ -820,6 +804,7 @@ input, button, select, textarea {
   color: var(--white);
   border-color: var(--rose-600);
 }
+
 .btn-danger:hover {
   background: var(--rose-700);
   color: var(--white);
@@ -831,6 +816,7 @@ input, button, select, textarea {
   color: var(--white);
   border-color: var(--emerald-600);
 }
+
 .btn-emerald:hover {
   background: var(--emerald-500);
   color: var(--white);
@@ -841,13 +827,13 @@ input, button, select, textarea {
   color: var(--brand-600);
   border-color: var(--brand-300);
 }
+
 .btn-outline-brand:hover {
   background: var(--brand-50);
   color: var(--brand-700);
   border-color: var(--brand-500);
 }
 
-/* Button Sizing */
 .btn-sm {
   padding: 0.38rem 0.75rem;
   font-size: 0.78rem;
@@ -869,14 +855,11 @@ input, button, select, textarea {
   align-items: center;
   justify-content: center;
 }
+
 .btn-icon.btn-sm {
   width: 30px;
   height: 30px;
 }
-
-/* ==========================================================================
-   STATUS BADGES & CHIPS
-   ========================================================================== */
 
 .status-badge {
   display: inline-flex;
@@ -934,10 +917,6 @@ input, button, select, textarea {
   border: 1px solid var(--violet-border);
 }
 
-/* ==========================================================================
-   FILTER & CONTROLS TOOLBAR
-   ========================================================================== */
-
 .filter-toolbar-card {
   background: var(--card-bg);
   border: 1px solid var(--border-subtle);
@@ -988,10 +967,6 @@ input, button, select, textarea {
   color: var(--slate-900);
   box-shadow: var(--shadow-xs);
 }
-
-/* ==========================================================================
-   FORMS & CONTROLS (PURE CSS)
-   ========================================================================== */
 
 .form-group {
   display: flex;
@@ -1077,15 +1052,10 @@ input, button, select, textarea {
   gap: 0.3rem;
 }
 
-/* Dedicated Form Container Card */
 .form-card-container {
   max-width: 680px;
   margin: 0 auto;
 }
-
-/* ==========================================================================
-   CUSTOMER & LEAD CARD GRIDS
-   ========================================================================== */
 
 .records-card-grid {
   display: grid;
@@ -1094,7 +1064,6 @@ input, button, select, textarea {
   margin-bottom: 2rem;
 }
 
-/* Customer Card */
 .customer-entity-card {
   background: var(--card-bg);
   border: 1px solid var(--border-subtle);
@@ -1196,7 +1165,6 @@ input, button, select, textarea {
   margin-top: auto;
 }
 
-/* Lead Opportunity Card */
 .lead-opportunity-card {
   background: var(--card-bg);
   border: 1px solid var(--border-subtle);
@@ -1253,10 +1221,6 @@ input, button, select, textarea {
   margin-bottom: 1rem;
 }
 
-/* ==========================================================================
-   TABLE ARCHITECTURE (CLEAN PURE CSS TABLE)
-   ========================================================================== */
-
 .crm-table-container {
   background: var(--card-bg);
   border: 1px solid var(--border-subtle);
@@ -1312,14 +1276,12 @@ input, button, select, textarea {
   border-bottom: none;
 }
 
-/* Action Button Groups inside cards/tables */
 .action-btn-group {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
 }
 
-/* Empty State Card */
 .empty-state-card {
   text-align: center;
   padding: 3.5rem 1.5rem;
@@ -1354,10 +1316,6 @@ input, button, select, textarea {
   margin: 0 auto 1.5rem;
   font-size: 0.9rem;
 }
-
-/* ==========================================================================
-   CUSTOMER PROFILE DOSSIER
-   ========================================================================== */
 
 .profile-layout-grid {
   display: grid;
@@ -1446,10 +1404,6 @@ input, button, select, textarea {
   color: var(--slate-900);
 }
 
-/* ==========================================================================
-   CONVERSION PROGRESS & DASHBOARD VISUALS
-   ========================================================================== */
-
 .conversion-meter-card {
   padding: 1.5rem;
 }
@@ -1472,7 +1426,6 @@ input, button, select, textarea {
   box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
 }
 
-/* Quick Summary Row */
 .summary-data-list {
   display: flex;
   flex-direction: column;
@@ -1486,6 +1439,7 @@ input, button, select, textarea {
   border-bottom: 1px solid var(--border-subtle);
   font-size: 0.9rem;
 }
+
 .summary-data-item:last-child {
   border-bottom: none;
 }
@@ -1495,7 +1449,6 @@ input, button, select, textarea {
   color: var(--slate-900);
 }
 
-/* Confirmation & Danger Cards */
 .danger-confirm-card {
   text-align: center;
   padding: 2.5rem 2rem;
@@ -1532,7 +1485,6 @@ input, button, select, textarea {
   margin-bottom: 0.5rem;
 }
 
-/* Helper Utilities */
 .d-flex { display: flex; }
 .d-none { display: none !important; }
 .flex-col { flex-direction: column; }
@@ -1561,9 +1513,6 @@ input, button, select, textarea {
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
 @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
 
-/* ==========================================================================
-   ANIMATIONS & EFFECTS
-   ========================================================================== */
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -1588,7 +1537,6 @@ input, button, select, textarea {
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Mobile Sidebar Drawer Overlay */
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -1598,7 +1546,6 @@ input, button, select, textarea {
   z-index: 999;
 }
 
-/* Responsive Media Queries */
 @media (max-width: 860px) {
   .sidebar {
     transform: translateX(-100%);

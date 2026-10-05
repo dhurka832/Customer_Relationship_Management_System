@@ -1,8 +1,3 @@
-/**
- * PulseCRM Enterprise Vanilla JavaScript Suite (Zero External JS Libraries)
- */
-
-// --- Multi-View Filter (Cards Grid & Table View Simultaneous) ---
 function initMultiViewFilter(opts) {
     const searchInput = opts.searchId ? document.getElementById(opts.searchId) : null;
     const statusSelect = opts.statusId ? document.getElementById(opts.statusId) : null;
@@ -16,7 +11,6 @@ function initMultiViewFilter(opts) {
         const status = (statusSelect && statusSelect.value || "").trim();
         let visibleCount = 0;
 
-        // Filter Cards
         cards.forEach(card => {
             const haystack = opts.searchFields
                 .map(f => (card.dataset[f] || "").toLowerCase())
@@ -29,7 +23,6 @@ function initMultiViewFilter(opts) {
             if (isMatch) visibleCount++;
         });
 
-        // Filter Table Rows
         tableRows.forEach(row => {
             const haystack = opts.searchFields
                 .map(f => (row.dataset[f] || "").toLowerCase())
@@ -51,7 +44,6 @@ function initMultiViewFilter(opts) {
     if (statusSelect) statusSelect.addEventListener("change", applyFilter);
 }
 
-// --- Toast Notice Feedback ---
 function showToastNotice(message, type = 'success') {
     let container = document.getElementById('globalToastContainer');
     if (!container) {
@@ -75,7 +67,6 @@ function showToastNotice(message, type = 'success') {
     }, 2400);
 }
 
-// --- Copy to Clipboard Helper ---
 function copyToClipboard(text, btn) {
     if (!text) return;
     navigator.clipboard.writeText(text).then(() => {
@@ -94,7 +85,6 @@ function copyToClipboard(text, btn) {
     });
 }
 
-// --- Danger Delete Confirmation Guard ---
 function initDeleteConfirm(inputId, buttonId, expectedValue) {
     const input = document.getElementById(inputId);
     const button = document.getElementById(buttonId);
@@ -107,7 +97,6 @@ function initDeleteConfirm(inputId, buttonId, expectedValue) {
     });
 }
 
-// --- Unsaved Form Guard ---
 function initUnsavedGuard(formSelector) {
     const form = document.querySelector(formSelector);
     if (!form) return;
@@ -128,7 +117,6 @@ function initUnsavedGuard(formSelector) {
     });
 }
 
-// --- Required Field Visual Guard ---
 function initRequiredFieldGuard(formSelector) {
     const form = document.querySelector(formSelector);
     if (!form) return;
@@ -148,7 +136,6 @@ function initRequiredFieldGuard(formSelector) {
     });
 }
 
-// --- Character Counter ---
 function initCharCount(textareaId, counterId, maxChars) {
     const textarea = document.getElementById(textareaId);
     const counter = document.getElementById(counterId);
@@ -168,7 +155,6 @@ function initCharCount(textareaId, counterId, maxChars) {
     update();
 }
 
-// --- Live Clock & Workspace Time ---
 function updateLiveWorkspaceTime() {
     const el = document.getElementById("liveTimeText");
     if (!el) return;
@@ -178,7 +164,6 @@ function updateLiveWorkspaceTime() {
     el.textContent = `${dateStr} \u2022 ${timeStr}`;
 }
 
-// --- Mobile Sidebar Toggle Drawer ---
 function setupMobileSidebar() {
     const toggleBtn = document.getElementById("mobileNavToggle");
     const sidebar = document.getElementById("sidebar");
@@ -207,9 +192,7 @@ function setupMobileSidebar() {
     overlay.addEventListener("click", closeSidebar);
 }
 
-// --- DOM Initializer ---
 document.addEventListener("DOMContentLoaded", () => {
-    // Copy button triggers
     document.querySelectorAll("[data-copy-value]").forEach(btn => {
         btn.addEventListener("click", () => {
             copyToClipboard(btn.getAttribute("data-copy-value"), btn);

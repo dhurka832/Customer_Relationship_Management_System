@@ -324,7 +324,6 @@ def send_email_view(request):
             from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@pulse-crm.local')
 
             try:
-                # Dispatch email using standard Django mail backend
                 send_mail(
                     subject=subject,
                     message=message,
@@ -333,7 +332,6 @@ def send_email_view(request):
                     fail_silently=False
                 )
 
-                # Optional activity auto-logging in CRM
                 if log_followup and customer:
                     lead = Lead.objects.filter(customer=customer).order_by('-created_at').first()
                     if lead:

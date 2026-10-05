@@ -1,7 +1,3 @@
-/**
- * PulseCRM Dashboard Visuals & Counter Animations
- */
-
 function getDynamicGreeting() {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
@@ -25,7 +21,6 @@ function animateNumberCount(el, target, opts = {}) {
     function step(timestamp) {
         if (!startTime) startTime = timestamp;
         const progress = Math.min((timestamp - startTime) / duration, 1);
-        // Ease out cubic
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = target * eased;
 
@@ -58,7 +53,6 @@ function animateConversionBar() {
 document.addEventListener("DOMContentLoaded", () => {
     renderDashboardGreeting();
 
-    // Trigger animated counts
     document.querySelectorAll("[data-count-target]").forEach(el => {
         const target = parseFloat(el.getAttribute("data-count-target")) || 0;
         const prefix = el.getAttribute("data-count-prefix") || "";

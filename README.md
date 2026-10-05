@@ -1,213 +1,94 @@
-# CRM Management System
+# CRM — Enterprise Customer Relationship Management System
 
-A modern, full-featured Customer Relationship Management (CRM) application built with Django and PostgreSQL. Manage customers, leads, and follow-ups efficiently with role-based access control, real-time dashboards, and a **Personalised AI Email Generator**.
-
----
-
-## Features
-
-### Authentication & Authorization
-- User registration and login using secure Django Authentication
-- Role-based access control (Admin and Sales Executive)
-- Modern, responsive login and registration interfaces
-
-### AI-Powered Intelligence
-- **Personalised AI Email Generator**:
-  - Generate customized follow-up emails for customers and sales leads
-  - Custom objectives (e.g. Proposal follow-up, Demo request, Re-engagement, Next steps, Special offer)
-  - Multiple tone options (Professional, Friendly, Persuasive, Urgent, Concise)
-  - One-click **Copy Subject**, **Copy Body**, and **Open Mail Client (`mailto:`)** actions
-
-### Customer Management
-- Add, view, update, and delete customer records
-- Detailed customer profiles with contact information
-- Customer status tracking (Active / Inactive)
-- Search customers by name, email, or phone
-- Comprehensive customer history and linked sales activities
-
-### Lead Management
-- Create and manage sales leads linked to customers
-- Assign leads to team members (Admin feature)
-- Track lead progress through sales pipeline stages: *New, Contacted, Qualified, Proposal Sent, Won, Lost*
-- Expected deal value tracking for revenue forecasting
-- Direct "Generate AI Email" action buttons for every lead
-
-### Follow-Up Management
-- Schedule follow-up tasks for leads with due dates
-- Add detailed interaction notes
-- Mark follow-ups as completed or pending
-
-### Dashboard & Analytics
-- Real-time business metrics dashboard
-- Admin dashboard: system-wide overview of pipeline value, lead counts, and follow-ups
-- Sales Executive dashboard: personal performance and assigned lead tracking
-- Live clock, time-based greetings, and animated counters
-
-### REST API
-- Full RESTful API endpoints powered by Django REST Framework
-- Customer and Lead API resources with search, ordering, and pagination
-- Standard Django Authentication (`SessionAuthentication` / `BasicAuthentication`)
+A full-stack, card-centric Customer Relationship Management (CRM) application built with **Django**, **PostgreSQL**, and a **custom pure CSS/JS frontend**. Manage client accounts, track pipeline opportunities, dispatch emails, and log customer interactions in one unified workspace.
 
 ---
 
-## Project Structure
+## ⚡ Key Features
 
-```
-crm_project/
-├── crm_app/                  
-│   ├── services/
-│   │   └── llm_service.py      
-│   ├── static/                
-│   │   ├── css/               
-│   │   │   ├── style.css
-│   │   │   └── theme.css
-│   │   └── js/
-│   │       ├── app.js         
-│   │       ├── auth.js         
-│   │       └── dashboard.js    
-│   ├── templates/              
-│   │   ├── email_generator/
-│   │   │   └── email_generator.html 
-│   │   ├── customer/
-│   │   ├── lead/
-│   │   └── followup/
-│   └── migrations/
-├── crm_project/               
-├── staticfiles/                
-├── screenshots/                 
-├── requirements.txt                    
-└── manage.py                 
-```
+* **📊 Executive Dashboard**: Real-time KPI cards (Customers, Leads, Won/Lost Deals, Revenue Potential) with dynamic counter animations and conversion win-rate progress meters.
+* **👥 Customer Directory & Dossiers**: Multi-view presentation (Card Grid & Elegant Table toggle), instant multi-field search/filter, and full client history dossiers with one-click copy actions.
+* **🎯 Deal Pipeline Management**: Track sales stages (*New, Contacted, Qualified, Proposal, Won, Lost*), expected deal values, and sales rep assignments.
+* **✉️ Direct Email Dispatch**: Built-in Django email composer (`django.core.mail`) with instant recipient pre-fill, quick subject templates, and automatic follow-up timeline logging.
+* **📅 Follow-Up Tracking**: Schedule client touchpoints, record agendas, and monitor completion statuses.
+* **🔐 Role-Based Access Control (RBAC)**: Distinct permissions and views for Administrators (full portfolio management) and Sales Representatives (assigned accounts).
+* **⚡ RESTful API**: Django REST Framework endpoints for Customers and Leads with search, ordering, and pagination.
 
 ---
 
-## Technology Stack & Architecture
+## 🛠️ Technology Stack
 
-| Category | Technology |
-|----------|-----------|
+| Component | Technology |
+| :--- | :--- |
 | **Backend** | Python, Django 5.2 |
-| **Database** | PostgreSQL |
-| **AI / LLM Integration** | Google Gemini API (`google-genai`) |
-| **API** | Django REST Framework |
-| **Authentication** | Django Native Authentication (`django.contrib.auth`) |
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript, Bootstrap 5, Bootstrap Icons |
-| **Filtering** | Standard HTML GET Forms & Django ORM (`django-filter`) |
-| **Static Files** | WhiteNoise (compressed, hashed static assets) |
-| **Deployment** | Render (Gunicorn + `build.sh`) |
+| **API** | Django REST Framework (DRF) |
+| **Database** | PostgreSQL / SQLite |
+| **Frontend** | Pure HTML5, Modern CSS3 (Custom Design System, Flexbox, Grid), Vanilla JavaScript (ES6+) |
+| **Email Backend** | Django Core Mail (`send_mail`) |
+| **Asset Delivery** | WhiteNoise |
 
 ---
 
 ## Screenshots
 
-<p align="center">
-  <img src="screenshots/crm-admin.jpg" alt="Admin Dashboard View" width="400"/>
-  <img src="screenshots/customers-list.jpg" alt="Customers List View" width="400"/>
-  <img src="screenshots/leads-list.jpg" alt="Leads List View" width="400"/>
-  <img src="screenshots/crm-sales.jpg" alt="Sales Dashboard View" width="400"/>
-  <img src="screenshots/add-customer.jpg" alt="Add Customer View" width="400"/>
-  <img src="screenshots/add-lead.jpg" alt="Add Lead View" width="400"/>
-  <img src="screenshots/add-followup.jpg" alt="Add Followup View" width="400"/>
-  <img src="screenshots/email_generator.jpg" alt="Email Generator View" width="400"/>
-  <img src="screenshots/crm-register.jpg" alt="Register View" width="400"/>
-  <img src="screenshots/crm-login.jpg" alt="Login View" width="400"/>
-</p>
+<img src="screenshots/crm-admin.jpg" width="300" height="200">
+<img src="screenshots/crm-sales.jpg" width="300" height="200">
+<img src="screenshots/customers-list.jpg" width="300" height="200">
+<img src="screenshots/leads-list.jpg" width="300" height="200">
+<img src="screenshots/add-customer.jpg" width="300" height="200">
+<img src="screenshots/add-lead.jpg" width="300" height="200">
+<img src="screenshots/add-followup.jpg" width="300" height="200">
+<img src="screenshots/crm-register.jpg" width="300" height="200">
+<img src="screenshots/crm-login.jpg" width="300" height="200">
+<img src="screenshots/send-email.jpg" width="300" height="200">
 
 ---
 
-## Getting Started
+## 🚀 Quick Start
 
-### Prerequisites
-- **Python** 3.10 or higher
-- **PostgreSQL** installed and running
-- **Git**
+### 1. Clone & Setup Virtual Environment
+```bash
+git clone https://github.com/yourusername/crm_project.git
+cd crm_project
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+```
 
-### Installation Steps
+### 2. Install Dependencies
+```bash
+pip install -r requirements.txt
+```
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/crm_project.git
-   cd crm_project
-   ```
+### 3. Configure Environment Variables
+Create a `.env` file in the root directory:
+```env
+SECRET_KEY=your_secret_key_here
+DEBUG=True
+DATABASE_URL=postgres://user:password@localhost:5432/crm_db
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+DEFAULT_FROM_EMAIL=noreply@pulse-crm.local
+```
 
-2. **Create and activate a virtual environment**
-   ```bash
-   python -m venv venv
-   # On Windows
-   venv\Scripts\activate
-   # On macOS/Linux
-   source venv/bin/activate
-   ```
-
-3. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. **Set up Environment Variables**
-   Create a `.env` file in the root directory (next to `manage.py`):
-   ```env
-   SECRET_KEY=your_django_secret_key_here
-   DEBUG=True
-   DATABASE_URL=postgres://your_db_user:your_db_password@localhost:5432/your_db_name
-   GEMINI_API_KEY=your_optional_gemini_api_key_here
-   ```
-
-5. **Apply Database Migrations**
-   ```bash
-   python manage.py makemigrations
-   python manage.py migrate
-   ```
-
-6. **Create a Superuser (Admin Account)**
-   ```bash
-   python manage.py createsuperuser
-   ```
-
-7. **Run the Development Server**
-   ```bash
-   python manage.py runserver
-   ```
-   The application will be available at `http://127.0.0.1:8000/`.
+### 4. Run Migrations & Start Server
+```bash
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+Visit `http://127.0.0.1:8000/` in your browser.
 
 ---
 
-## API Endpoints
+## 🔌 API Endpoints
 
-All API endpoints are protected using standard Django authentication (`SessionAuthentication` / `BasicAuthentication`).
+All API routes require standard Django session or basic authentication:
 
-### Customers API
-```http
-GET    /crm/api/customers/            # List all customers (supports search & ordering)
-POST   /crm/api/customers/            # Create a new customer
-GET    /crm/api/customers/{id}/       # Get customer details
-PUT    /crm/api/customers/{id}/       # Update customer
-DELETE /crm/api/customers/{id}/       # Delete customer
-```
-
-### Leads API
-```http
-GET    /crm/api/leads/                # List all leads (supports search & ordering)
-POST   /crm/api/leads/                # Create a new lead
-GET    /crm/api/leads/{id}/           # Get lead details
-PUT    /crm/api/leads/{id}/           # Update lead status
-DELETE /crm/api/leads/{id}/           # Delete lead
-```
-
-### AI Endpoints
-```http
-POST   /email-generator/api/generate/ # Generate personalized follow-up email
-```
-
----
-
-## User Roles & Permissions
-
-### Admin (Superuser)
-- Access to company-wide metrics and management features for all accounts
-- Create, update, and delete any customer or lead
-- Assign leads to specific sales executives
-
-### Sales Executive (Regular User)
-- Access to assigned leads and customer profiles
-- Generate personalized follow-up emails for assigned accounts
-
+* `GET /crm/api/customers/` — List & search customers
+* `POST /crm/api/customers/` — Create customer
+* `GET|PUT|DELETE /crm/api/customers/{id}/` — Customer detail operations
+* `GET /crm/api/leads/` — List & filter pipeline leads
+* `POST /crm/api/leads/` — Create new lead
+* `GET|PUT|DELETE /crm/api/leads/{id}/` — Lead detail operations
