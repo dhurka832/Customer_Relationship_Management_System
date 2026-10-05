@@ -29,18 +29,21 @@ A full-stack, card-centric Customer Relationship Management (CRM) application bu
 
 ---
 
-## Screenshots
+## Preview
 
-<img src="screenshots/crm-admin.jpg" width="300" height="200">
-<img src="screenshots/crm-sales.jpg" width="300" height="200">
-<img src="screenshots/customers-list.jpg" width="300" height="200">
-<img src="screenshots/leads-list.jpg" width="300" height="200">
-<img src="screenshots/add-customer.jpg" width="300" height="200">
-<img src="screenshots/add-lead.jpg" width="300" height="200">
-<img src="screenshots/add-followup.jpg" width="300" height="200">
-<img src="screenshots/crm-register.jpg" width="300" height="200">
-<img src="screenshots/crm-login.jpg" width="300" height="200">
-<img src="screenshots/send-email.jpg" width="300" height="200">
+<p align="center">
+  <img src="screenshots/crm-admin.jpg" width="48%"/>
+  <img src="screenshots/crm-sales.jpg" width="48%"/>
+</p>
+
+<p align="center">
+  <img src="screenshots/customers-list.jpg" width="48%"/>
+  <img src="screenshots/leads-list.jpg" width="48%"/>
+</p>
+
+<p align="center">
+  <img src="screenshots/send-email.jpg" width="48%"/>
+</p>
 
 ---
 
