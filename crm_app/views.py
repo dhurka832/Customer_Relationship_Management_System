@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render,redirect
 from .models import Customer,Lead,FollowUp
-from .forms import CustomerForm,LeadForm,FollowUpForm 
+from .forms import CustomerForm, LeadForm, FollowUpForm, SendEmailForm 
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate,login,logout
 from django.contrib.auth.decorators import login_required
@@ -13,7 +13,9 @@ from .serializers import CustomerSerializer,LeadSerializer
 from rest_framework import filters 
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from crm_app.services.llm_service import generate_personalized_email
+from django.core.mail import send_mail
+from django.conf import settings
+from django.utils import timezone
 
 @login_required
 def customer_list(request):
@@ -285,47 +287,77 @@ class LeadViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
 @login_required
-def email_generator_view(request):
-    if request.user.is_superuser:
-        customers = Customer.objects.all().order_by('name')
-        leads = Lead.objects.all().select_related('customer').order_by('-created_at')
+def send_email_view(request):
+    selected_customer_id = request.GET.get('customer_id') or request.POST.get('customer')
+    selected_lead_id = request.GET.get('lead_id')
+
+    initial_data = {}
+    selected_customer = None
+
+    if selected_lead_id:
+        try:
+            lead = Lead.objects.select_related('customer').get(id=selected_lead_id)
+            selected_customer = lead.customer
+            initial_data['customer'] = selected_customer.id
+            initial_data['recipient_email'] = selected_customer.email
+            initial_data['subject'] = f"Following up regarding {selected_customer.company or 'our partnership'}"
+        except Lead.DoesNotExist:
+            pass
+    elif selected_customer_id:
+        try:
+            selected_customer = Customer.objects.get(id=selected_customer_id)
+            initial_data['customer'] = selected_customer.id
+            initial_data['recipient_email'] = selected_customer.email
+            initial_data['subject'] = f"Update from PulseCRM Team - {selected_customer.company or selected_customer.name}"
+        except Customer.DoesNotExist:
+            pass
+
+    if request.method == "POST":
+        form = SendEmailForm(request.POST)
+        if form.is_valid():
+            customer = form.cleaned_data.get('customer')
+            recipient_email = form.cleaned_data.get('recipient_email')
+            subject = form.cleaned_data.get('subject')
+            message = form.cleaned_data.get('message')
+            log_followup = form.cleaned_data.get('log_followup')
+
+            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@pulse-crm.local')
+
+            try:
+                # Dispatch email using standard Django mail backend
+                send_mail(
+                    subject=subject,
+                    message=message,
+                    from_email=from_email,
+                    recipient_list=[recipient_email],
+                    fail_silently=False
+                )
+
+                # Optional activity auto-logging in CRM
+                if log_followup and customer:
+                    lead = Lead.objects.filter(customer=customer).order_by('-created_at').first()
+                    if lead:
+                        FollowUp.objects.create(
+                            lead=lead,
+                            Followup_date=timezone.now().date(),
+                            notes=f"Sent email: '{subject}'",
+                            completed=True
+                        )
+
+                messages.success(request, f"Email sent successfully to {recipient_email}!")
+                return redirect('customer-list')
+            except Exception as e:
+                messages.error(request, f"Failed to send email: {str(e)}")
     else:
-        leads = Lead.objects.filter(assigned_to=request.user).select_related('customer').order_by('-created_at')
-        customer_ids = leads.values_list('customer_id', flat=True)
-        customers = Customer.objects.filter(id__in=customer_ids).order_by('name')
+        form = SendEmailForm(initial=initial_data)
 
-    selected_customer_id = request.GET.get('customer_id', '')
-    selected_lead_id = request.GET.get('lead_id', '')
+    customers = Customer.objects.all().order_by('name')
+    leads = Lead.objects.all().select_related('customer').order_by('-created_at')
 
-    return render(request, "email_generator/email_generator.html", {
+    return render(request, "email/send_email.html", {
+        "form": form,
         "customers": customers,
         "leads": leads,
-        "selected_customer_id": selected_customer_id,
-        "selected_lead_id": selected_lead_id,
+        "selected_customer": selected_customer,
     })
 
-@login_required
-@require_POST
-def generate_email_api(request):
-    import json
-    try:
-        data = json.loads(request.body)
-    except Exception:
-        data = request.POST
-
-    customer_id = data.get("customer_id")
-    lead_id = data.get("lead_id")
-    goal = data.get("goal", "Follow-up")
-    tone = data.get("tone", "Professional")
-    extra_notes = data.get("extra_notes", "")
-
-    email_data = generate_personalized_email(
-        user=request.user,
-        customer_id=customer_id,
-        lead_id=lead_id,
-        goal=goal,
-        tone=tone,
-        extra_notes=extra_notes
-    )
-
-    return JsonResponse(email_data)

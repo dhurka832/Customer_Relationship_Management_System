@@ -1,117 +1,184 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if is_admin %}Dashboard - Admin{% else %}Dashboard - Sales{% endif %} - CRM System{% endblock %}
+{% block title %}Executive Dashboard - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="dashboard-container">
+<div class="dashboard-root animate-fade-in">
 
-    <div class="dash-greeting-row">
+    <!-- View Header & Quick Launchpad -->
+    <div class="view-header">
         <div>
-            <p class="dash-eyebrow">{% if is_admin %}Admin Dashboard{% else %}Sales Overview{% endif %}</p>
-            <h1 class="dash-greeting" id="dash-greeting" data-username="{{ user.first_name|default:user.username }}">
-                Welcome back.
+            <h1 class="view-title" id="dash-greeting" data-username="{{ user.first_name|default:user.username }}">
+                Welcome back
             </h1>
-            <p class="dash-sub">Here's what's happening with your pipeline today.</p>
+            <p class="view-subtitle">Here is a real-time summary of your sales pipeline and client activities.</p>
         </div>
 
-        <div class="dash-actions">
-            <a href="{% url 'add-customer' %}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> New Customer
-            </a>
+        <div class="view-actions">
+            {% if is_admin %}
+                <a href="{% url 'add-customer' %}" class="btn btn-dark">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>New Customer</span>
+                </a>
+            {% endif %}
             <a href="{% url 'add-lead' %}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> New Lead
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Create Lead</span>
             </a>
-            <a href="{% url 'add-followup' %}" class="btn btn-outline">
-                <i class="bi bi-calendar-event"></i> Schedule Follow-up
+            <a href="{% url 'add-followup' %}" class="btn btn-secondary">
+                <i class="bi bi-calendar-plus-fill"></i>
+                <span>Schedule Follow-Up</span>
             </a>
         </div>
     </div>
 
-    <div class="stat-grid">
+    <!-- KPI Metric Cards Grid -->
+    <div class="kpi-grid">
 
         {% if is_admin %}
-            <div class="stat-card accent-brass">
-                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
-                <p class="stat-label">Total Customers</p>
-                <div class="stat-value" data-count-target="{{ total_customers }}">0</div>
+            <div class="kpi-card kpi-indigo hover-lift">
+                <div class="kpi-card-top">
+                    <div class="kpi-icon-wrap">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <span class="kpi-badge">Accounts</span>
+                </div>
+                <div class="kpi-label">Total Customers</div>
+                <div class="kpi-value" data-count-target="{{ total_customers }}">0</div>
             </div>
         {% endif %}
 
-        <div class="stat-card accent-info">
-            <div class="stat-icon"><i class="bi bi-briefcase-fill"></i></div>
-            <p class="stat-label">Total Leads</p>
-            <div class="stat-value" data-count-target="{{ total_leads }}">0</div>
+        <div class="kpi-card kpi-sky hover-lift">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-wrap">
+                    <i class="bi bi-funnel-fill"></i>
+                </div>
+                <span class="kpi-badge">Pipeline</span>
+            </div>
+            <div class="kpi-label">Total Leads</div>
+            <div class="kpi-value" data-count-target="{{ total_leads }}">0</div>
         </div>
 
-        <div class="stat-card accent-grow">
-            <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
-            <p class="stat-label">Won Leads</p>
-            <div class="stat-value" data-count-target="{{ won_leads }}">0</div>
+        <div class="kpi-card kpi-emerald hover-lift">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-wrap">
+                    <i class="bi bi-patch-check-fill"></i>
+                </div>
+                <span class="kpi-badge">Closed</span>
+            </div>
+            <div class="kpi-label">Won Deals</div>
+            <div class="kpi-value" data-count-target="{{ won_leads }}">0</div>
         </div>
 
-        <div class="stat-card accent-danger">
-            <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
-            <p class="stat-label">Lost Leads</p>
-            <div class="stat-value" data-count-target="{{ lost_leads }}">0</div>
+        <div class="kpi-card kpi-rose hover-lift">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-wrap">
+                    <i class="bi bi-x-circle-fill"></i>
+                </div>
+                <span class="kpi-badge">Lost</span>
+            </div>
+            <div class="kpi-label">Lost Opportunities</div>
+            <div class="kpi-value" data-count-target="{{ lost_leads }}">0</div>
         </div>
 
-        <div class="stat-card accent-brass">
-            <div class="stat-icon"><i class="bi bi-calendar-check-fill"></i></div>
-            <p class="stat-label">Active Follow-Ups</p>
-            <div class="stat-value" data-count-target="{{ active_followups }}">0</div>
+        <div class="kpi-card kpi-amber hover-lift">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-wrap">
+                    <i class="bi bi-alarm-fill"></i>
+                </div>
+                <span class="kpi-badge">Pending</span>
+            </div>
+            <div class="kpi-label">Active Follow-Ups</div>
+            <div class="kpi-value" data-count-target="{{ active_followups }}">0</div>
         </div>
 
-        <div class="stat-card accent-grow">
-            <div class="stat-icon"><i class="bi bi-cash-coin"></i></div>
-            <p class="stat-label">Potential Revenue</p>
-            <div class="stat-value" data-count-target="{{ potential_revenue }}" data-count-prefix="$" data-count-decimals="2" style="font-size:1.5rem;">$0</div>
+        <div class="kpi-card kpi-emerald hover-lift">
+            <div class="kpi-card-top">
+                <div class="kpi-icon-wrap">
+                    <i class="bi bi-currency-dollar"></i>
+                </div>
+                <span class="kpi-badge">Revenue</span>
+            </div>
+            <div class="kpi-label">Potential Revenue</div>
+            <div class="kpi-value" data-count-target="{{ potential_revenue }}" data-count-prefix="$" data-count-decimals="2">$0</div>
         </div>
 
     </div>
 
-    <div class="dash-panels">
-        <div class="panel">
-            <h5><i class="bi bi-graph-up"></i> Conversion Rate</h5>
-            {% if total_leads > 0 %}
-                {% widthratio won_leads total_leads 100 as conversion_rate %}
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="text-muted">Overall rate</span>
-                    <span class="badge badge-success">{{ conversion_rate }}%</span>
-                </div>
-                <div class="rate-bar-track">
-                    <div class="rate-bar-fill" id="conversion-rate-bar" data-rate="{{ conversion_rate }}"></div>
-                </div>
-            {% else %}
-                <p class="text-muted text-center py-4">No leads data available</p>
-            {% endif %}
-        </div>
+    <!-- Analytical Performance Panels (Grid of 2 Cards) -->
+    <div class="grid-2">
 
-        <div class="panel">
-            <h5><i class="bi bi-info-circle"></i> Quick Summary</h5>
-            <div class="summary-row">
-                <span class="text-muted">Active customers</span>
-                <span class="val">{{ total_customers|default:0 }}</span>
-            </div>
-            <div class="summary-row">
-                <span class="text-muted">Pipeline leads</span>
-                <span class="val">{{ total_leads|default:0 }}</span>
-            </div>
-            <div class="summary-row">
-                <span class="text-muted">Success rate</span>
+        <!-- Card 1: Pipeline Conversion Rate -->
+        <div class="crm-card">
+            <div class="card-header">
+                <div class="card-header-title">
+                    <i class="bi bi-graph-up-arrow"></i>
+                    <span>Pipeline Conversion Rate</span>
+                </div>
                 {% if total_leads > 0 %}
-                    {% widthratio won_leads total_leads 100 as rate %}
-                    <span class="val">{{ rate }}%</span>
-                {% else %}
-                    <span class="val">&mdash;</span>
+                    {% widthratio won_leads total_leads 100 as conv_rate %}
+                    <span class="status-badge badge-won">{{ conv_rate }}% Win Rate</span>
                 {% endif %}
             </div>
-            <div class="summary-row">
-                <span class="text-muted">Revenue potential</span>
-                <span class="val">${{ potential_revenue }}</span>
+            <div class="card-body conversion-meter-card">
+                {% if total_leads > 0 %}
+                    {% widthratio won_leads total_leads 100 as conversion_rate %}
+                    <p class="text-muted" style="font-size: 0.88rem; margin-bottom: 0.5rem;">
+                        Progress toward converting qualified opportunities into closed won revenue.
+                    </p>
+                    <div class="progress-track">
+                        <div class="progress-bar-fill" id="conversion-rate-bar" data-rate="{{ conversion_rate }}" style="width: 0%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem;">
+                        <span>0% Initial</span>
+                        <span>50% Target</span>
+                        <span>100% Fully Closed</span>
+                    </div>
+                {% else %}
+                    <div class="empty-state-card" style="padding: 2rem 1rem; border: none;">
+                        <div class="empty-state-icon" style="width: 48px; height: 48px; font-size: 1.5rem; margin-bottom: 0.75rem;">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+                        <h4 class="empty-state-title" style="font-size: 1rem;">No Lead Data Yet</h4>
+                        <p class="empty-state-desc" style="font-size: 0.85rem; margin-bottom: 0;">Create leads to track real-time deal conversion statistics.</p>
+                    </div>
+                {% endif %}
             </div>
         </div>
+
+        <!-- Card 2: Executive Summary Breakdown -->
+        <div class="crm-card">
+            <div class="card-header">
+                <div class="card-header-title">
+                    <i class="bi bi-clipboard-data-fill"></i>
+                    <span>Pipeline Health Metrics</span>
+                </div>
+            </div>
+            <div class="card-body" style="padding-top: 0.75rem; padding-bottom: 0.75rem;">
+                <div class="summary-data-list">
+                    <div class="summary-data-item">
+                        <span class="text-muted"><i class="bi bi-people me-1"></i> Active Customer Accounts</span>
+                        <span class="summary-data-val">{{ total_customers|default:0 }}</span>
+                    </div>
+                    <div class="summary-data-item">
+                        <span class="text-muted"><i class="bi bi-funnel me-1"></i> Open Opportunities</span>
+                        <span class="summary-data-val">{{ total_leads|default:0 }}</span>
+                    </div>
+                    <div class="summary-data-item">
+                        <span class="text-muted"><i class="bi bi-check2-circle me-1"></i> Deals Successfully Closed</span>
+                        <span class="summary-data-val text-emerald">{{ won_leads|default:0 }}</span>
+                    </div>
+                    <div class="summary-data-item">
+                        <span class="text-muted"><i class="bi bi-cash-stack me-1"></i> Total Pipeline Valuation</span>
+                        <span class="summary-data-val font-mono" style="color: var(--brand-700); font-size: 1.05rem;">${{ potential_revenue }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
+
 </div>
 
 {% endblock %}

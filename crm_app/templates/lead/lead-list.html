@@ -1,206 +1,292 @@
 {% extends 'base.html' %}
 
-{% block title %}Leads - CRM System{% endblock %}
+{% block title %}Leads & Sales Pipeline - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="leads-list-container">
+<div class="leads-pipeline-root animate-fade-in">
 
-    <div class="page-header">
+    <!-- View Header -->
+    <div class="view-header">
         <div>
-            <p class="page-eyebrow"><i class="bi bi-briefcase"></i> LEADS LEDGER</p>
-            <h1 class="page-title">Leads</h1>
-            <p class="page-sub">Track and manage all your sales leads</p>
+            <h1 class="view-title">Leads & Opportunities</h1>
+            <p class="view-subtitle">Track deal velocity, monitor expected revenue, and engage prospects with AI-crafted communications.</p>
         </div>
         {% if is_admin %}
-            <a href="{% url 'add-lead' %}" class="btn btn-ink">
-                <i class="bi bi-plus-circle"></i> Add Lead
-            </a>
+            <div class="view-actions">
+                <a href="{% url 'add-lead' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    <span>Create Lead</span>
+                </a>
+            </div>
         {% endif %}
     </div>
 
-    <div class="filter-card">
-        <form method="GET" action="{% url 'lead-list' %}" class="row g-3">
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label for="searchLead" class="form-label">
-                        <i class="bi bi-search"></i> Search Leads
-                    </label>
-                    <input type="text" name="search" id="searchLead" class="form-control" placeholder="Search by customer or assigned user..." value="{{ search_query|default:'' }}">
+    <!-- Filter & Mode Switcher Card -->
+    <div class="filter-toolbar-card">
+        <form method="GET" action="{% url 'lead-list' %}" class="filter-toolbar-form">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="searchLead" class="form-label">
+                    <i class="bi bi-search"></i> Search Pipeline
+                </label>
+                <div class="form-input-wrap has-icon">
+                    <i class="bi bi-search input-icon"></i>
+                    <input type="text" name="search" id="searchLead" class="form-input" placeholder="Search by customer or assigned rep..." value="{{ search_query|default:'' }}">
                 </div>
             </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label for="filterStatus" class="form-label">Status</label>
-                    <select name="status" id="filterStatus" class="form-control">
-                        <option value="">All Statuses</option>
-                        <option value="New" {% if status_query == 'New' %}selected{% endif %}>New</option>
-                        <option value="Contacted" {% if status_query == 'Contacted' %}selected{% endif %}>Contacted</option>
-                        <option value="Qualified" {% if status_query == 'Qualified' %}selected{% endif %}>Qualified</option>
-                        <option value="Proposal" {% if status_query == 'Proposal' %}selected{% endif %}>Proposal</option>
-                        <option value="Won" {% if status_query == 'Won' %}selected{% endif %}>Won</option>
-                        <option value="Lost" {% if status_query == 'Lost' %}selected{% endif %}>Lost</option>
-                    </select>
-                </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="filterStatus" class="form-label">
+                    <i class="bi bi-tag"></i> Deal Stage
+                </label>
+                <select name="status" id="filterStatus" class="form-select">
+                    <option value="">All Stages</option>
+                    <option value="New" {% if status_query == 'New' %}selected{% endif %}>New</option>
+                    <option value="Contacted" {% if status_query == 'Contacted' %}selected{% endif %}>Contacted</option>
+                    <option value="Qualified" {% if status_query == 'Qualified' %}selected{% endif %}>Qualified</option>
+                    <option value="Proposal" {% if status_query == 'Proposal' %}selected{% endif %}>Proposal Sent</option>
+                    <option value="Won" {% if status_query == 'Won' %}selected{% endif %}>Won (Closed)</option>
+                    <option value="Lost" {% if status_query == 'Lost' %}selected{% endif %}>Lost</option>
+                </select>
             </div>
-            <div class="col-md-4 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-ink w-50">
+
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-dark">
                     <i class="bi bi-filter"></i> Filter
                 </button>
-                <a href="{% url 'lead-list' %}" class="btn btn-secondary w-50" style="text-align: center; justify-content: center; display: flex; align-items: center;">
-                    <i class="bi bi-arrow-counterclockwise"></i> Reset
+                <a href="{% url 'lead-list' %}" class="btn btn-secondary" title="Reset Filters">
+                    <i class="bi bi-arrow-counterclockwise"></i>
                 </a>
+            </div>
+
+            <!-- View Switcher -->
+            <div class="view-mode-toggle">
+                <button type="button" class="view-mode-btn active" id="viewModeCardBtn" onclick="switchLeadViewMode('cards')" title="Cards View">
+                    <i class="bi bi-grid-fill"></i> Cards
+                </button>
+                <button type="button" class="view-mode-btn" id="viewModeTableBtn" onclick="switchLeadViewMode('table')" title="Table View">
+                    <i class="bi bi-list-task"></i> Table
+                </button>
             </div>
         </form>
     </div>
 
     {% if leads %}
-        <div class="table-card">
-            <div class="table-responsive">
-                <table class="table mb-0">
+
+        <!-- MODE 1: Rich Cards Presentation -->
+        <div class="records-card-grid" id="leadsCardView">
+            {% for lead in leads %}
+                <div class="lead-opportunity-card lead-record-item" data-customer="{{ lead.customer.name|lower }}" data-status="{{ lead.status }}" data-assigned="{% if lead.assigned_to %}{{ lead.assigned_to.username|lower }}{% else %}unassigned{% endif %}">
+                    <div>
+                        <div class="lead-card-top">
+                            {% if lead.status == "Won" %}
+                                <span class="status-badge badge-won"><span class="dot"></span> Closed Won</span>
+                            {% elif lead.status == "Lost" %}
+                                <span class="status-badge badge-lost"><span class="dot"></span> Lost</span>
+                            {% elif lead.status == "Qualified" %}
+                                <span class="status-badge badge-qualified"><span class="dot"></span> Qualified</span>
+                            {% elif lead.status == "Contacted" %}
+                                <span class="status-badge badge-contacted"><span class="dot"></span> Contacted</span>
+                            {% elif lead.status == "Proposal" %}
+                                <span class="status-badge badge-proposal"><span class="dot"></span> Proposal Sent</span>
+                            {% else %}
+                                <span class="status-badge badge-new"><span class="dot"></span> New Lead</span>
+                            {% endif %}
+
+                            <div class="lead-value-badge font-mono">
+                                ${{ lead.expected_value|default:0 }}
+                            </div>
+                        </div>
+
+                        <div class="lead-customer-row">
+                            <div class="entity-avatar" style="width: 40px; height: 40px; font-size: 1rem;">
+                                {{ lead.customer.name|first|upper }}
+                            </div>
+                            <div>
+                                <a href="{% url 'customer-profile' lead.customer.id %}" class="font-bold" style="color: var(--slate-900); font-size: 1.05rem; display: block;">
+                                    {{ lead.customer.name }}
+                                </a>
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">
+                                    <i class="bi bi-building"></i> {{ lead.customer.company|default:"Independent" }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="lead-assigned-row">
+                            <span>
+                                <i class="bi bi-person-badge me-1"></i> Rep: 
+                                <strong style="color: var(--slate-800);">{{ lead.assigned_to.username|default:"Unassigned" }}</strong>
+                            </span>
+                            <span>
+                                <i class="bi bi-calendar3 me-1"></i> {{ lead.created_at|date:"M d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto;">
+                        <a href="{% url 'send-email' %}?lead_id={{ lead.id }}" class="btn btn-primary btn-sm" title="Send Email">
+                            <i class="bi bi-envelope"></i> Send Email
+                        </a>
+                        {% if is_admin %}
+                            <div class="action-btn-group">
+                                <a href="{% url 'update-lead' lead.id %}" class="btn btn-secondary btn-icon btn-sm" title="Edit Lead">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'delete-lead' lead.id %}" class="btn btn-danger btn-icon btn-sm" title="Delete Lead">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- MODE 2: Clean Modern Table Presentation -->
+        <div class="crm-table-container d-none" id="leadsTableView">
+            <div class="crm-table-scroll">
+                <table class="crm-table">
                     <thead>
                         <tr>
-                            <th style="width: 20%;">
-                                <i class="bi bi-person"></i> Customer
-                            </th>
-                            <th style="width: 15%;">
-                                <i class="bi bi-tag"></i> Status
-                            </th>
-                            <th style="width: 15%;">
-                                <i class="bi bi-cash-coin"></i> Value
-                            </th>
-                            <th style="width: 20%;">
-                                <i class="bi bi-person-badge"></i> Assigned To
-                            </th>
-                            <th style="width: 10%;">
-                                <i class="bi bi-calendar"></i> Created
-                            </th>
-                            <th style="width: 20%;">Actions</th>
+                            <th>Prospect / Customer</th>
+                            <th>Pipeline Stage</th>
+                            <th>Expected Valuation</th>
+                            <th>Assigned Rep</th>
+                            <th>Created On</th>
+                            <th style="text-align: right;">Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="leadTableBody">
+                    <tbody>
                         {% for lead in leads %}
-                            <tr class="lead-row" data-customer="{{ lead.customer.name|lower }}" data-status="{{ lead.status }}" data-assigned="{% if lead.assigned_to %}{{ lead.assigned_to.username|lower }}{% else %}unassigned{% endif %}">
+                            <tr class="lead-table-row" data-customer="{{ lead.customer.name|lower }}" data-status="{{ lead.status }}" data-assigned="{% if lead.assigned_to %}{{ lead.assigned_to.username|lower }}{% else %}unassigned{% endif %}">
                                 <td>
-                                    <div class="flex gap-3" style="align-items: center;">
-                                        <div class="avatar">
-                                            {{ lead.customer.name|first }}
+                                    <div class="d-flex items-center gap-3">
+                                        <div class="entity-avatar" style="width: 34px; height: 34px; font-size: 0.9rem;">
+                                            {{ lead.customer.name|first|upper }}
                                         </div>
-                                        <span class="font-semibold text-muted">{{ lead.customer.name }}</span>
+                                        <div>
+                                            <a href="{% url 'customer-profile' lead.customer.id %}" class="font-bold" style="color: var(--slate-900);">
+                                                {{ lead.customer.name }}
+                                            </a>
+                                            <div style="font-size: 0.78rem; color: var(--text-muted);">{{ lead.customer.company|default:"Independent" }}</div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td>
                                     {% if lead.status == "Won" %}
-                                        <span class="badge badge-success">
-                                            <i class="bi bi-check-circle-fill"></i> {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-won"><span class="dot"></span> Won</span>
                                     {% elif lead.status == "Lost" %}
-                                        <span class="badge badge-danger">
-                                            <i class="bi bi-x-circle-fill"></i> {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-lost"><span class="dot"></span> Lost</span>
                                     {% elif lead.status == "Qualified" %}
-                                        <span class="badge badge-warning">
-                                            <i class="bi bi-star-fill"></i> {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-qualified"><span class="dot"></span> Qualified</span>
                                     {% elif lead.status == "Contacted" %}
-                                        <span class="badge badge-info">
-                                            <i class="bi bi-chat-dots-fill"></i> {{ lead.status }}
-                                        </span>
-                                    {% elif lead.status == "New" %}
-                                        <span class="badge badge-primary">
-                                            <i class="bi bi-circle-fill"></i> {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-contacted"><span class="dot"></span> Contacted</span>
                                     {% elif lead.status == "Proposal" %}
-                                        <span class="badge" style="background: rgba(139, 92, 246, 0.1); color: var(--secondary);">
-                                            <i class="bi bi-file-earmark-pdf-fill"></i> {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-proposal"><span class="dot"></span> Proposal</span>
                                     {% else %}
-                                        <span class="badge" style="background: rgba(107, 114, 128, 0.1); color: var(--gray-600);">
-                                            {{ lead.status }}
-                                        </span>
+                                        <span class="status-badge badge-new"><span class="dot"></span> {{ lead.status }}</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <div class="font-semibold" style="color: var(--success);">
-                                        <i class="bi bi-cash"></i> ${{ lead.expected_value|default:0 }}
-                                    </div>
+                                    <span class="lead-value-badge font-mono" style="font-size: 0.92rem; padding: 0.2rem 0.5rem;">
+                                        ${{ lead.expected_value|default:0 }}
+                                    </span>
                                 </td>
                                 <td>
-                                    <div class="text-muted text-small">
-                                        {% if lead.assigned_to %}
-                                            {{ lead.assigned_to.username }}
-                                        {% else %}
-                                            <span style="opacity: 0.5;">Unassigned</span>
-                                        {% endif %}
-                                    </div>
+                                    <span class="text-muted"><i class="bi bi-person me-1"></i> {{ lead.assigned_to.username|default:"Unassigned" }}</span>
                                 </td>
                                 <td>
-                                    <div class="text-muted text-small">
-                                        {{ lead.created_at|date:"M d, Y" }}
-                                    </div>
+                                    <span class="text-muted" style="font-size: 0.82rem;">{{ lead.created_at|date:"M d, Y" }}</span>
                                 </td>
-                                <td>
-                                    <div class="table-actions">
-                                            <a href="{% url 'email-generator' %}?lead_id={{ lead.id }}" class="btn btn-medium btn-outline-primary m-2" title="Generate AI Email">
-                                                <i class="bi bi-envelope-paper"></i> Email
-                                            </a>
-                                        
+                                <td style="text-align: right;">
+                                    <div class="action-btn-group" style="justify-content: flex-end;">
+                                        <a href="{% url 'send-email' %}?lead_id={{ lead.id }}" class="btn btn-primary btn-sm" title="Send Email">
+                                            <i class="bi bi-envelope"></i> Email
+                                        </a>
                                         {% if is_admin %}
-                                            <a href="{% url 'update-lead' lead.id %}" class="btn btn-small btn-outline-warning" title="Edit">
+                                            <a href="{% url 'update-lead' lead.id %}" class="btn btn-secondary btn-icon btn-sm" title="Edit">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
-                                            <a href="{% url 'delete-lead' lead.id %}" class="btn btn-small btn-outline-danger" title="Delete">
+                                            <a href="{% url 'delete-lead' lead.id %}" class="btn btn-danger btn-icon btn-sm" title="Delete">
                                                 <i class="bi bi-trash"></i>
                                             </a>
                                         {% endif %}
                                     </div>
                                 </td>
                             </tr>
-
                         {% endfor %}
-                        <tr class="no-results-row" id="noResultsRow" style="display:none;">
-                            <td colspan="6">
-                                <i class="bi bi-search" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i>
-                                No leads match your search.
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    {% else %}
-        <div class="table-card" style="text-align: center;">
-            <div class="card-body py-8">
-                <div style="font-size: 3rem; margin-bottom: 1rem; color: var(--gray-300);">
-                    <i class="bi bi-inbox"></i>
-                </div>
-                <h4 class="text-muted mb-2">No Leads Found</h4>
-                <p class="text-muted mb-4">Start by creating your first lead to begin tracking opportunities.</p>
-                {% if is_admin %}
-                    <a href="{% url 'add-lead' %}" class="btn btn-ink">
-                        <i class="bi bi-plus-circle"></i> Create Lead
-                    </a>
-                {% endif %}
+
+        <!-- No Matching Results -->
+        <div class="empty-state-card d-none" id="noFilterResultsCard">
+            <div class="empty-state-icon">
+                <i class="bi bi-search"></i>
             </div>
+            <h3 class="empty-state-title">No leads match your filter</h3>
+            <p class="empty-state-desc">Try resetting your search query or selecting a different deal stage.</p>
+        </div>
+
+    {% else %}
+        <!-- Full Empty State -->
+        <div class="empty-state-card">
+            <div class="empty-state-icon">
+                <i class="bi bi-funnel"></i>
+            </div>
+            <h3 class="empty-state-title">Pipeline is Clear</h3>
+            <p class="empty-state-desc">Start adding leads to begin tracking revenue targets and managing deal conversion.</p>
+            {% if is_admin %}
+                <a href="{% url 'add-lead' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle-fill"></i> Create First Lead
+                </a>
+            {% endif %}
         </div>
     {% endif %}
 
-    <div class="result-count-bar">
-        <i class="bi bi-info-circle"></i> Showing <strong id="resultCount">{{ leads|length }}</strong> lead(s)
+    <div style="margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted);">
+        <span>Showing <strong id="resultCount" style="color: var(--slate-900);">{{ leads|length }}</strong> lead record(s)</span>
     </div>
+
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    initListFilter({
+    initMultiViewFilter({
         searchId: "searchLead",
         statusId: "filterStatus",
-        rowSelector: ".lead-row",
+        cardSelector: ".lead-record-item",
+        tableRowSelector: ".lead-table-row",
         searchFields: ["customer", "assigned"],
         countId: "resultCount",
-        noResultsId: "noResultsRow"
+        noResultsCardId: "noFilterResultsCard"
     });
+
+    function switchLeadViewMode(mode) {
+        const cardView = document.getElementById("leadsCardView");
+        const tableView = document.getElementById("leadsTableView");
+        const cardBtn = document.getElementById("viewModeCardBtn");
+        const tableBtn = document.getElementById("viewModeTableBtn");
+
+        if (mode === 'cards') {
+            if (cardView) cardView.classList.remove("d-none");
+            if (tableView) tableView.classList.add("d-none");
+            if (cardBtn) cardBtn.classList.add("active");
+            if (tableBtn) tableBtn.classList.remove("active");
+            localStorage.setItem("lead_view_mode", "cards");
+        } else {
+            if (cardView) cardView.classList.add("d-none");
+            if (tableView) tableView.classList.remove("d-none");
+            if (cardBtn) cardBtn.classList.remove("active");
+            if (tableBtn) tableBtn.classList.add("active");
+            localStorage.setItem("lead_view_mode", "table");
+        }
+    }
+
+    const savedLeadMode = localStorage.getItem("lead_view_mode") || "cards";
+    switchLeadViewMode(savedLeadMode);
 </script>
 {% endblock %}

@@ -1,183 +1,241 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ customer.name }} - Customer Profile - CRM System{% endblock %}
+{% block title %}{{ customer.name }} - Client Dossier - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
-    <div>
-        <p class="page-eyebrow"><i class="bi bi-person-badge"></i> Customer Profile</p>
-        <h1 class="page-title">{{ customer.name }}</h1>
-        <p class="page-sub">Viewing details for {{ customer.name }}</p>
-    </div>
-    <div class="d-flex gap-2">
-        <a href="{% url 'email-generator' %}?customer_id={{ customer.id }}" class="btn btn-primary">
-            <i class="bi bi-stars"></i> Generate AI Email
-        </a>
-        <a href="{% url 'customer-list' %}" class="btn btn-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Customers
-        </a>
-    </div>
-</div>
+<div class="customer-profile-root animate-fade-in">
 
-
-<div class="grid grid-2">
-
-    <div class="card">
-        <div class="card-header">
-            <h5 class="card-title">
-                <i class="bi bi-person-circle"></i> Customer Details
-            </h5>
-        </div>
-        <div class="card-body">
-
-            <div class="profile-hero mb-4">
-                <div class="avatar avatar-lg">
-                    {{ customer.name|first }}
-                </div>
-                <div>
-                    <div class="font-bold" style="font-size: 1.2rem; color: var(--text-primary);">
-                        {{ customer.name }}
-                    </div>
-                    {% if customer.status == "Active" %}
-                        <span class="badge badge-success">
-                            <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Active
-                        </span>
-                    {% else %}
-                        <span class="badge badge-danger">
-                            <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> {{ customer.status }}
-                        </span>
-                    {% endif %}
-                </div>
+    <!-- View Header -->
+    <div class="view-header">
+        <div>
+            <div class="view-eyebrow">
+                <i class="bi bi-person-badge-fill"></i> Client Executive Dossier
             </div>
+            <h1 class="view-title">{{ customer.name }}</h1>
+            <p class="view-subtitle">Comprehensive account history, pipeline opportunities, and scheduled touchpoints.</p>
+        </div>
+        <div class="view-actions">
+            <a href="{% url 'send-email' %}?customer_id={{ customer.id }}" class="btn btn-primary">
+                <i class="bi bi-envelope-paper-fill"></i>
+                <span>Send Email</span>
+            </a>
+            {% if is_admin or user.is_superuser %}
+                <a href="{% url 'update-customer' customer.id %}" class="btn btn-secondary">
+                    <i class="bi bi-pencil"></i>
+                    <span>Edit Profile</span>
+                </a>
+            {% endif %}
+            <a href="{% url 'customer-list' %}" class="btn btn-ghost">
+                <i class="bi bi-arrow-left"></i>
+                <span>Back to Directory</span>
+            </a>
+        </div>
+    </div>
 
-            <hr style="border-color: var(--border-color);">
+    <!-- 2-Column Dossier Layout -->
+    <div class="profile-layout-grid">
 
-            <div style="margin-top: 0.5rem;">
+        <!-- Column 1: Identity & Contact Card -->
+        <div class="crm-card profile-hero-card">
+            <div class="profile-hero-avatar">
+                {{ customer.name|first|upper }}
+            </div>
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.25rem;">
+                {{ customer.name }}
+            </h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                <i class="bi bi-building"></i> {{ customer.company|default:"Independent Account" }}
+            </p>
 
-                <div class="contact-row">
-                    <span class="contact-icon"><i class="bi bi-envelope"></i></span>
-                    <div>
-                        <div class="contact-label">Email</div>
-                        <div class="contact-value">{{ customer.email }}</div>
+            {% if customer.status == "Active" %}
+                <span class="status-badge badge-active"><span class="dot"></span> Active Client</span>
+            {% else %}
+                <span class="status-badge badge-inactive"><span class="dot"></span> Inactive Client</span>
+            {% endif %}
+
+            <div class="profile-contact-list">
+                <!-- Email Row -->
+                <div class="contact-row-item">
+                    <div class="contact-row-left">
+                        <div class="contact-row-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+                        <div class="contact-row-info">
+                            <span class="contact-row-label">Email Address</span>
+                            <span class="contact-row-val" id="custEmailVal">{{ customer.email }}</span>
+                        </div>
                     </div>
-                    <button type="button" class="copy-btn" data-copy-value="{{ customer.email }}" title="Copy email">
+                    <button type="button" class="btn btn-secondary btn-icon btn-sm" data-copy-value="{{ customer.email }}" title="Copy Email">
                         <i class="bi bi-clipboard"></i>
                     </button>
                 </div>
 
-                <div class="contact-row">
-                    <span class="contact-icon"><i class="bi bi-telephone"></i></span>
-                    <div>
-                        <div class="contact-label">Phone</div>
-                        <div class="contact-value">{{ customer.phone|default:"—" }}</div>
+                <!-- Phone Row -->
+                <div class="contact-row-item">
+                    <div class="contact-row-left">
+                        <div class="contact-row-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+                        <div class="contact-row-info">
+                            <span class="contact-row-label">Phone Contact</span>
+                            <span class="contact-row-val">{{ customer.phone|default:"Unspecified" }}</span>
+                        </div>
                     </div>
                     {% if customer.phone %}
-                        <button type="button" class="copy-btn" data-copy-value="{{ customer.phone }}" title="Copy phone">
+                        <button type="button" class="btn btn-secondary btn-icon btn-sm" data-copy-value="{{ customer.phone }}" title="Copy Phone">
                             <i class="bi bi-clipboard"></i>
                         </button>
                     {% endif %}
                 </div>
 
-                <div class="contact-row">
-                    <span class="contact-icon"><i class="bi bi-building"></i></span>
-                    <div>
-                        <div class="contact-label">Company</div>
-                        <div class="contact-value">{{ customer.company|default:"—" }}</div>
+                <!-- Company Row -->
+                <div class="contact-row-item">
+                    <div class="contact-row-left">
+                        <div class="contact-row-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+                        <div class="contact-row-info">
+                            <span class="contact-row-label">Company Organization</span>
+                            <span class="contact-row-val">{{ customer.company|default:"Independent" }}</span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="contact-row">
-                    <span class="contact-icon"><i class="bi bi-geo-alt"></i></span>
-                    <div>
-                        <div class="contact-label">City</div>
-                        <div class="contact-value">{{ customer.city|default:"—" }}</div>
+                <!-- City Row -->
+                <div class="contact-row-item">
+                    <div class="contact-row-left">
+                        <div class="contact-row-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <div class="contact-row-info">
+                            <span class="contact-row-label">Primary Location</span>
+                            <span class="contact-row-val">{{ customer.city|default:"Location Unspecified" }}</span>
+                        </div>
                     </div>
                 </div>
-
-            </div>
-        </div>
-    </div>
-
-    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title">
-                    <i class="bi bi-briefcase"></i> Lead History
-                </h5>
-            </div>
-            <div class="card-body" style="padding: 0;">
-                {% if leads %}
-                    <div class="table-responsive">
-                        <table class="table mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Status</th>
-                                    <th>Expected Value</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for lead in leads %}
-                                    <tr>
-                                        <td>
-                                            {% if lead.status == "Won" %}
-                                                <span class="badge badge-success">{{ lead.status }}</span>
-                                            {% elif lead.status == "Lost" %}
-                                                <span class="badge badge-danger">{{ lead.status }}</span>
-                                            {% else %}
-                                                <span class="badge badge-primary">{{ lead.status }}</span>
-                                            {% endif %}
-                                        </td>
-                                        <td class="font-semibold">₹{{ lead.expected_value }}</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                {% else %}
-                    <p class="text-muted text-center py-4">No lead history found.</p>
-                {% endif %}
             </div>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h5 class="card-title">
-                    <i class="bi bi-calendar-event"></i> Follow-Ups
-                </h5>
-            </div>
-            <div class="card-body" style="padding: 0;">
-                {% if followups %}
-                    <div class="table-responsive">
-                        <table class="table mb-0">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Notes</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for followup in followups %}
-                                    <tr>
-                                        <td>{{ followup.Followup_date }}</td>
-                                        <td>{{ followup.notes }}</td>
-                                        <td>
-                                            {% if followup.completed %}
-                                                <span class="badge badge-success">Completed</span>
-                                            {% else %}
-                                                <span class="badge badge-warning">Pending</span>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+        <!-- Column 2: Lead Opportunities & Follow-Up Timeline Cards -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+
+            <!-- Card: Lead Opportunities -->
+            <div class="crm-card">
+                <div class="card-header">
+                    <div class="card-header-title">
+                        <i class="bi bi-funnel-fill"></i>
+                        <span>Associated Deals & Opportunities</span>
                     </div>
-                {% else %}
-                    <p class="text-muted text-center py-4">No follow-ups found.</p>
-                {% endif %}
+                    <span class="kpi-badge">{{ leads|length }} Recorded</span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    {% if leads %}
+                        <div class="crm-table-scroll">
+                            <table class="crm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Deal Stage</th>
+                                        <th>Expected Value</th>
+                                        <th>Created Date</th>
+                                        <th style="text-align: right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for lead in leads %}
+                                        <tr>
+                                            <td>
+                                                {% if lead.status == "Won" %}
+                                                    <span class="status-badge badge-won"><span class="dot"></span> Won</span>
+                                                {% elif lead.status == "Lost" %}
+                                                    <span class="status-badge badge-lost"><span class="dot"></span> Lost</span>
+                                                {% elif lead.status == "Qualified" %}
+                                                    <span class="status-badge badge-qualified"><span class="dot"></span> Qualified</span>
+                                                {% elif lead.status == "Proposal" %}
+                                                    <span class="status-badge badge-proposal"><span class="dot"></span> Proposal</span>
+                                                {% else %}
+                                                    <span class="status-badge badge-new"><span class="dot"></span> {{ lead.status }}</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="lead-value-badge" style="font-size: 0.95rem; padding: 0.2rem 0.5rem;">
+                                                    ${{ lead.expected_value|default:0 }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="text-muted" style="font-size: 0.82rem;">{{ lead.created_at|date:"M d, Y" }}</span>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <a href="{% url 'send-email' %}?lead_id={{ lead.id }}" class="btn btn-primary btn-sm" title="Send Email to Customer">
+                                                    <i class="bi bi-envelope"></i> Email
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                            <i class="bi bi-inbox" style="font-size: 1.75rem; color: var(--slate-300); display: block; margin-bottom: 0.5rem;"></i>
+                            <p style="margin: 0; font-size: 0.88rem;">No sales opportunities associated with this customer yet.</p>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
+
+            <!-- Card: Follow-Up Schedule -->
+            <div class="crm-card">
+                <div class="card-header">
+                    <div class="card-header-title">
+                        <i class="bi bi-calendar-check-fill"></i>
+                        <span>Scheduled Follow-Up Touchpoints</span>
+                    </div>
+                    <a href="{% url 'add-followup' %}" class="btn btn-secondary btn-sm">
+                        <i class="bi bi-plus"></i> Schedule
+                    </a>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    {% if followups %}
+                        <div class="crm-table-scroll">
+                            <table class="crm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Target Date</th>
+                                        <th>Agenda & Notes</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for followup in followups %}
+                                        <tr>
+                                            <td style="font-weight: 700; color: var(--slate-800); white-space: nowrap;">
+                                                <i class="bi bi-calendar3 me-1 text-muted"></i> {{ followup.Followup_date }}
+                                            </td>
+                                            <td>
+                                                <span style="font-size: 0.88rem; color: var(--slate-600);">{{ followup.notes }}</span>
+                                            </td>
+                                            <td>
+                                                {% if followup.completed %}
+                                                    <span class="status-badge badge-active"><span class="dot"></span> Completed</span>
+                                                {% else %}
+                                                    <span class="status-badge badge-pending"><span class="dot"></span> Pending</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div style="padding: 2rem; text-align: center; color: var(--text-muted);">
+                            <i class="bi bi-calendar-x" style="font-size: 1.75rem; color: var(--slate-300); display: block; margin-bottom: 0.5rem;"></i>
+                            <p style="margin: 0; font-size: 0.88rem;">No scheduled follow-ups recorded for this customer.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
         </div>
 
     </div>

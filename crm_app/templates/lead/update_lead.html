@@ -1,35 +1,127 @@
 {% extends 'base.html' %}
 
-{% load crispy_forms_tags %}
-
-{% block title %}Update Lead - CRM System{% endblock %}
+{% block title %}Update Lead - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
-    <div>
-        <p class="page-eyebrow"><i class="bi bi-pencil-square"></i> Edit Record</p>
-        <h1 class="page-title">Update Lead</h1>
-        <p class="page-sub">Edit the lead details below.</p>
-    </div>
-</div>
+<div class="form-card-container animate-fade-in">
 
-<div class="form-card">
-    <div class="form-card-body">
-        <form method="POST" id="leadForm" class="guard-unsaved">
-            {% csrf_token %}
-            {{ form|crispy }}
-
-            <div class="flex gap-3 mt-4">
-                <button type="submit" class="btn btn-ink">
-                    <i class="bi bi-check-circle"></i> Update Lead
-                </button>
-                <a href="{% url 'lead-list' %}" class="btn btn-secondary">
-                    <i class="bi bi-x-circle"></i> Cancel
-                </a>
+    <!-- View Header -->
+    <div class="view-header" style="margin-bottom: 1.5rem;">
+        <div>
+            <div class="view-eyebrow">
+                <i class="bi bi-pencil-square"></i> Modify Deal
             </div>
-        </form>
+            <h1 class="view-title">Update Lead Record</h1>
+            <p class="view-subtitle">Adjust pipeline stage, valuation, or sales representative ownership.</p>
+        </div>
+        <div class="view-actions">
+            <a href="{% url 'lead-list' %}" class="btn btn-ghost">
+                <i class="bi bi-arrow-left"></i> Cancel
+            </a>
+        </div>
     </div>
+
+    <!-- Form Card -->
+    <div class="crm-card">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i class="bi bi-funnel-fill"></i>
+                <span>Editing Deal for {{ form.instance.customer.name }}</span>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <form method="POST" id="leadForm" class="guard-unsaved">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="crm-alert alert-danger mb-4">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.customer.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-badge"></i> Target Customer Account <span style="color: var(--rose-600);">*</span>
+                        </label>
+                        <select name="customer" id="{{ form.customer.id_for_label }}" class="form-select" required>
+                            {% for cust_choice in form.customer.field.queryset %}
+                                <option value="{{ cust_choice.id }}" {% if form.instance.customer_id == cust_choice.id %}selected{% endif %}>
+                                    {{ cust_choice.name }} ({{ cust_choice.company|default:"Independent" }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.customer.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.customer.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.assigned_to.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-check"></i> Assign Sales Representative
+                        </label>
+                        <select name="assigned_to" id="{{ form.assigned_to.id_for_label }}" class="form-select">
+                            <option value="">-- Unassigned --</option>
+                            {% for user_choice in form.assigned_to.field.queryset %}
+                                <option value="{{ user_choice.id }}" {% if form.instance.assigned_to_id == user_choice.id %}selected{% endif %}>
+                                    {{ user_choice.username }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.assigned_to.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.assigned_to.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">
+                            <i class="bi bi-tag"></i> Pipeline Stage
+                        </label>
+                        <select name="status" id="{{ form.status.id_for_label }}" class="form-select">
+                            <option value="New" {% if form.instance.status == 'New' %}selected{% endif %}>New Lead</option>
+                            <option value="Contacted" {% if form.instance.status == 'Contacted' %}selected{% endif %}>Contacted</option>
+                            <option value="Qualified" {% if form.instance.status == 'Qualified' %}selected{% endif %}>Qualified</option>
+                            <option value="Proposal" {% if form.instance.status == 'Proposal' %}selected{% endif %}>Proposal Sent</option>
+                            <option value="Won" {% if form.instance.status == 'Won' %}selected{% endif %}>Won (Closed)</option>
+                            <option value="Lost" {% if form.instance.status == 'Lost' %}selected{% endif %}>Lost</option>
+                        </select>
+                        {% if form.status.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.status.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.expected_value.id_for_label }}" class="form-label">
+                            <i class="bi bi-currency-dollar"></i> Expected Deal Value ($) <span style="color: var(--rose-600);">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input type="number" step="0.01" min="0" name="expected_value" id="{{ form.expected_value.id_for_label }}" class="form-input" value="{{ form.expected_value.value|default:'' }}" required>
+                        </div>
+                        {% if form.expected_value.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.expected_value.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+                    <a href="{% url 'lead-list' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle-fill"></i> Update Lead Record
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
 </div>
 
 {% endblock %}

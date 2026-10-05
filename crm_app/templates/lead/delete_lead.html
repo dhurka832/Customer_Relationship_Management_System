@@ -1,43 +1,44 @@
 {% extends 'base.html' %}
 
-{% block title %}Delete Lead - CRM System{% endblock %}
+{% block title %}Confirm Delete Lead - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="flex-center" style="min-height: 50vh;">
-    <div class="card confirm-card text-center" style="max-width: 480px; width: 100%;">
-        <div class="card-body">
+<div class="animate-fade-in" style="max-width: 520px; margin: 3rem auto;">
+    <div class="crm-card danger-confirm-card">
 
-            <div class="confirm-icon">
-                <i class="bi bi-exclamation-triangle-fill"></i>
+        <div class="danger-icon-circle">
+            <i class="bi bi-trash3-fill"></i>
+        </div>
+
+        <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--slate-900); margin-bottom: 0.5rem;">
+            Delete Opportunity?
+        </h2>
+
+        <p class="text-muted" style="font-size: 0.92rem; margin-bottom: 1.5rem; line-height: 1.5;">
+            You are about to permanently delete the lead record for 
+            <strong style="color: var(--slate-900);">{{ lead.customer.name }}</strong> (Valued at ${{ lead.expected_value }}).
+            This action will also remove all associated follow-ups.
+        </p>
+
+        <form method="POST" id="deleteLeadForm">
+            {% csrf_token %}
+
+            <div class="confirm-type-box">
+                <label for="confirmLead">Type <strong style="color: var(--rose-600);">{{ lead.customer.name }}</strong> to confirm removal:</label>
+                <input type="text" id="confirmLead" class="form-input text-center" autocomplete="off" placeholder="{{ lead.customer.name }}">
             </div>
 
-            <h3>Delete Lead?</h3>
-            <p class="text-muted mb-2">
-                Are you sure you want to delete the lead for
-                <strong style="color: var(--text-primary);">{{ lead.customer }}</strong>?
-                <br>This action cannot be undone.
-            </p>
+            <div style="display: flex; gap: 0.75rem; justify-content: center; margin-top: 1.5rem;">
+                <a href="{% url 'lead-list' %}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Keep Opportunity
+                </a>
+                <button type="submit" class="btn btn-danger" id="confirmDeleteBtn" disabled>
+                    <i class="bi bi-trash-fill"></i> Confirm & Delete
+                </button>
+            </div>
+        </form>
 
-            <form method="POST" id="deleteLeadForm">
-                {% csrf_token %}
-
-                <div class="confirm-type-box">
-                    <label for="confirmLead">Type <strong>{{ lead.customer }}</strong> to confirm</label>
-                    <input type="text" id="confirmLead" autocomplete="off" placeholder="{{ lead.customer }}">
-                </div>
-
-                <div class="flex-center gap-3">
-                    <button type="submit" class="btn btn-danger" id="confirmDeleteBtn">
-                        <i class="bi bi-trash"></i> Yes, Delete
-                    </button>
-                    <a href="{% url 'lead-list' %}" class="btn btn-secondary">
-                        <i class="bi bi-arrow-left"></i> Cancel
-                    </a>
-                </div>
-            </form>
-
-        </div>
     </div>
 </div>
 
@@ -45,6 +46,6 @@
 
 {% block extra_js %}
 <script>
-    initDeleteConfirm("confirmLead", "confirmDeleteBtn", "{{ lead.customer|escapejs }}");
+    initDeleteConfirm("confirmLead", "confirmDeleteBtn", "{{ lead.customer.name|escapejs }}");
 </script>
 {% endblock %}

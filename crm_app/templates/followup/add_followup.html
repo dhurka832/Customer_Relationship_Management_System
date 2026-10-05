@@ -1,36 +1,111 @@
 {% extends 'base.html' %}
 
-{% load crispy_forms_tags %}
-
-{% block title %}Add Follow-Up - CRM System{% endblock %}
+{% block title %}Schedule Follow-Up - PulseCRM{% endblock %}
 
 {% block content %}
 
-<div class="page-header">
-    <div>
-        <p class="page-eyebrow"><i class="bi bi-calendar-plus"></i> New Record</p>
-        <h1 class="page-title">Add Follow-Up</h1>
-        <p class="page-sub">Schedule a new follow-up with a customer.</p>
+<div class="form-card-container animate-fade-in">
+
+    <!-- View Header -->
+    <div class="view-header" style="margin-bottom: 1.5rem;">
+        <div>
+            <h1 class="view-title">Schedule Follow-Up</h1>
+            <p class="view-subtitle">Set reminder dates, record meeting agendas, and track client interactions.</p>
+        </div>
+        <div class="view-actions">
+            <a href="{% url 'lead-list' %}" class="btn btn-ghost">
+                <i class="bi bi-arrow-left"></i> Cancel
+            </a>
+        </div>
     </div>
-</div>
 
-<div class="form-card">
-    <div class="form-card-body">
-        <form method="POST" id="followupForm" class="guard-unsaved">
-            {% csrf_token %}
-            {{ form|crispy }}
-            <div class="field-char-count" id="notesCharCount"></div>
-
-            <div class="flex gap-3 mt-4">
-                <button type="submit" class="btn btn-ink">
-                    <i class="bi bi-calendar-check"></i> Save Follow-Up
-                </button>
-                <a href="{% url 'customer-list' %}" class="btn btn-secondary">
-                    <i class="bi bi-x-circle"></i> Cancel
-                </a>
+    <!-- Form Card -->
+    <div class="crm-card">
+        <div class="card-header">
+            <div class="card-header-title">
+                <i class="bi bi-calendar-event-fill"></i>
+                <span>Follow-Up Appointment Details</span>
             </div>
-        </form>
+        </div>
+
+        <div class="card-body">
+            <form method="POST" id="followupForm" class="guard-unsaved">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="crm-alert alert-danger mb-4">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="{{ form.lead.id_for_label }}" class="form-label">
+                            <i class="bi bi-funnel"></i> Target Lead / Prospect <span style="color: var(--rose-600);">*</span>
+                        </label>
+                        <select name="lead" id="{{ form.lead.id_for_label }}" class="form-select" required>
+                            <option value="">-- Choose Target Lead --</option>
+                            {% for lead_choice in form.lead.field.queryset %}
+                                <option value="{{ lead_choice.id }}" {% if form.lead.value|stringformat:"s" == lead_choice.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ lead_choice.customer.name }} (Stage: {{ lead_choice.status }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        {% if form.lead.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.lead.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group">
+                        <label for="{{ form.Followup_date.id_for_label }}" class="form-label">
+                            <i class="bi bi-calendar3"></i> Scheduled Follow-up Date <span style="color: var(--rose-600);">*</span>
+                        </label>
+                        <div class="form-input-wrap">
+                            <input type="date" name="Followup_date" id="{{ form.Followup_date.id_for_label }}" class="form-input" value="{{ form.Followup_date.value|date:'Y-m-d'|default:'' }}" required>
+                        </div>
+                        {% if form.Followup_date.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.Followup_date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.notes.id_for_label }}" class="form-label">
+                        <i class="bi bi-journal-text"></i> Agenda & Meeting Notes <span style="color: var(--rose-600);">*</span>
+                    </label>
+                    <textarea name="notes" id="{{ form.notes.id_for_label }}" class="form-textarea" placeholder="Discuss product demo, review pricing proposals, or confirm onboarding timeline..." required>{{ form.notes.value|default:'' }}</textarea>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
+                        {% if form.notes.errors %}
+                            <div class="form-error"><i class="bi bi-exclamation-circle"></i> {{ form.notes.errors.0 }}</div>
+                        {% else %}
+                            <span></span>
+                        {% endif %}
+                        <span id="notesCharCount" style="font-size: 0.76rem; color: var(--text-dim);">0 / 500 characters</span>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 0.5rem;">
+                    <label style="display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--slate-800);">
+                        <input type="checkbox" name="completed" id="{{ form.completed.id_for_label }}" {% if form.completed.value %}checked{% endif %} style="width: 17px; height: 17px; accent-color: var(--brand-600); cursor: pointer;">
+                        <span>Mark as Completed Activity</span>
+                    </label>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle);">
+                    <a href="{% url 'lead-list' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-calendar-check-fill"></i> Save Follow-Up
+                    </button>
+                </div>
+
+            </form>
+        </div>
     </div>
+
 </div>
 
 {% endblock %}
@@ -39,6 +114,6 @@
 <script>
     initRequiredFieldGuard("#followupForm");
     initUnsavedGuard("#followupForm");
-    initCharCount("id_notes", "notesCharCount", 500);
+    initCharCount("{{ form.notes.id_for_label }}", "notesCharCount", 500);
 </script>
 {% endblock %}

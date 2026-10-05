@@ -1,80 +1,70 @@
-function getGreeting() {
-  var hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+/**
+ * PulseCRM Dashboard Visuals & Counter Animations
+ */
+
+function getDynamicGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good morning";
+    if (hour < 18) return "Good afternoon";
+    return "Good evening";
 }
 
-function renderGreeting() {
-  var el = document.getElementById("dash-greeting");
-  if (!el) return;
-  var name = el.getAttribute("data-username") || "";
-  el.textContent = getGreeting() + (name ? ", " + name : "") + ".";
+function renderDashboardGreeting() {
+    const el = document.getElementById("dash-greeting");
+    if (!el) return;
+    const name = el.getAttribute("data-username") || "";
+    el.textContent = `${getDynamicGreeting()}${name ? ', ' + name : ''}.`;
 }
 
-function tickClock() {
-  var el = document.getElementById("top-bar-clock");
-  if (!el) return;
-  var now = new Date();
-  var opts = { weekday: "short", month: "short", day: "numeric" };
-  var dateStr = now.toLocaleDateString(undefined, opts);
-  var timeStr = now.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  el.textContent = dateStr + " \u2022 " + timeStr;
+function animateNumberCount(el, target, opts = {}) {
+    const duration = opts.duration || 900;
+    const prefix = opts.prefix || "";
+    const decimals = opts.decimals || 0;
+    let startTime = null;
+
+    function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        // Ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+
+        el.textContent = prefix + current.toLocaleString(undefined, {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
+
+        if (progress < 1) {
+            requestAnimationFrame(step);
+        } else {
+            el.textContent = prefix + target.toLocaleString(undefined, {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+    }
+    requestAnimationFrame(step);
 }
 
-function animateCount(el, target, opts) {
-  opts = opts || {};
-  var duration = opts.duration || 1000;
-  var prefix = opts.prefix || "";
-  var decimals = opts.decimals || 0;
-  var startTime = null;
+function animateConversionBar() {
+    const bar = document.getElementById("conversion-rate-bar");
+    if (!bar) return;
+    const rate = parseFloat(bar.getAttribute("data-rate")) || 0;
+    setTimeout(() => {
+        bar.style.width = Math.max(0, Math.min(100, rate)) + "%";
+    }, 150);
+}
 
-  function step(ts) {
-    if (!startTime) startTime = ts;
-    var progress = Math.min((ts - startTime) / duration, 1);
-    var eased = 1 - Math.pow(1 - progress, 3);
-    var value = target * eased;
-    el.textContent = prefix + value.toLocaleString(undefined, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals
+document.addEventListener("DOMContentLoaded", () => {
+    renderDashboardGreeting();
+
+    // Trigger animated counts
+    document.querySelectorAll("[data-count-target]").forEach(el => {
+        const target = parseFloat(el.getAttribute("data-count-target")) || 0;
+        const prefix = el.getAttribute("data-count-prefix") || "";
+        const decimals = parseInt(el.getAttribute("data-count-decimals"), 10) || 0;
+        animateNumberCount(el, target, { prefix, decimals });
     });
-    if (progress < 1) requestAnimationFrame(step);
-    else el.textContent = prefix + target.toLocaleString(undefined, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals
-    });
-  }
-  requestAnimationFrame(step);
-}
 
-function animateRateBar(el, percent) {
-  requestAnimationFrame(function () {
-    el.style.width = Math.max(0, Math.min(100, percent)) + "%";
-  });
-}
-
-function toggleSidebar() {
-  document.getElementById("sidebar").classList.toggle("open");
-}
-
-document.addEventListener("DOMContentLoaded", function () {
-  renderGreeting();
-  tickClock();
-  setInterval(tickClock, 30000);
-
-  document.querySelectorAll("[data-count-target]").forEach(function (el) {
-    var target = parseFloat(el.getAttribute("data-count-target")) || 0;
-    var prefix = el.getAttribute("data-count-prefix") || "";
-    var decimals = parseInt(el.getAttribute("data-count-decimals"), 10) || 0;
-    animateCount(el, target, { prefix: prefix, decimals: decimals });
-  });
-
-  var rateBar = document.getElementById("conversion-rate-bar");
-  if (rateBar) {
-    var pct = parseFloat(rateBar.getAttribute("data-rate")) || 0;
-    animateRateBar(rateBar, pct);
-  }
-
-  var menuToggle = document.getElementById("sidebar-toggle");
-  if (menuToggle) menuToggle.addEventListener("click", toggleSidebar);
+    animateConversionBar();
 });
