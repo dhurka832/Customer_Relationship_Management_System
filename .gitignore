@@ -4,6 +4,8 @@ db.sqlite3
 .env 
 __pycache__ 
 *.pyc 
+frontend/node_modules/
+frontend/dist/
 
 # Admin : Dhurka@345
 # Sales Executive : Radhi - Radhi@345

@@ -1,18 +1,22 @@
-# CRM — Enterprise Customer Relationship Management System
+# PulseCRM — AI-Powered Enterprise Customer Relationship Management
 
-A full-stack, card-centric Customer Relationship Management (CRM) application built with **Django**, **PostgreSQL**, and a **custom pure CSS/JS frontend**. Manage client accounts, track pipeline opportunities, dispatch emails, and log customer interactions in one unified workspace.
+A full-stack Customer Relationship Management (CRM) platform built with **React.js (Vite + Tailwind CSS)**, **Django 5.2 + Django REST Framework (JWT)**, **PostgreSQL**, and an authenticated **LangGraph + LangChain AI CRM Agent** powered by Google Gemini.
 
 ---
 
 ## ⚡ Key Features
 
-* **📊 Executive Dashboard**: Real-time KPI cards (Customers, Leads, Won/Lost Deals, Revenue Potential) with dynamic counter animations and conversion win-rate progress meters.
-* **👥 Customer Directory & Dossiers**: Multi-view presentation (Card Grid & Elegant Table toggle), instant multi-field search/filter, and full client history dossiers with one-click copy actions.
-* **🎯 Deal Pipeline Management**: Track sales stages (*New, Contacted, Qualified, Proposal, Won, Lost*), expected deal values, and sales rep assignments.
-* **✉️ Direct Email Dispatch**: Built-in Django email composer (`django.core.mail`) with instant recipient pre-fill, quick subject templates, and automatic follow-up timeline logging.
-* **📅 Follow-Up Tracking**: Schedule client touchpoints, record agendas, and monitor completion statuses.
-* **🔐 Role-Based Access Control (RBAC)**: Distinct permissions and views for Administrators (full portfolio management) and Sales Representatives (assigned accounts).
-* **⚡ RESTful API**: Django REST Framework endpoints for Customers and Leads with search, ordering, and pagination.
+* **🤖 LangGraph CRM AI Agent**: Natural-language assistant (`StateGraph` + `MemorySaver` + tool-calling) capable of:
+  * Fetching customer dossiers, deals/leads, and follow-up histories by customer name or natural-language question.
+  * Summarizing pipeline KPIs, potential revenue, and pending follow-ups.
+  * Adding customers (**Admin only**), creating & updating leads, and scheduling follow-ups.
+  * Sending emails directly to customers via `django.core.mail` with optional follow-up recording.
+* **🔐 Role-Based Access Control (Admin & Sales)**:
+  * **Admin (`is_superuser=True`)**: Full access to all customers, all leads, rep assignment, follow-ups, email dispatch, and unrestricted AI Agent tools.
+  * **Sales (`is_superuser=False`)**: Can view the customer directory, create self-assigned leads, view/update only their own assigned leads and follow-ups, send customer emails, and query their scoped pipeline via the AI Agent.
+  * Unauthenticated users cannot access `/agent` or any `/api/` CRM endpoints (`401 Unauthorized`).
+* **⚛️ Modern React.js SPA Frontend**: Built with Vite, React Router, Tailwind CSS, and Lucide icons, featuring protected routes and one-click Admin & Sales demo login on the Sign-In screen.
+* **📊 Executive Dashboard & Pipeline**: Role-scoped KPI cards, conversion win-rate progress bar, customer dossiers, lead stage management, follow-up tracking, and direct email composer.
 
 ---
 
@@ -20,78 +24,91 @@ A full-stack, card-centric Customer Relationship Management (CRM) application bu
 
 | Component | Technology |
 | :--- | :--- |
-| **Backend** | Python, Django 5.2 |
-| **API** | Django REST Framework (DRF) |
-| **Database** | PostgreSQL / SQLite |
-| **Frontend** | Pure HTML5, Modern CSS3 (Custom Design System, Flexbox, Grid), Vanilla JavaScript (ES6+) |
+| **Frontend** | React 19, Vite, Tailwind CSS, React Router, Lucide Icons |
+| **Backend API** | Python, Django 5.2, Django REST Framework, SimpleJWT, django-cors-headers |
+| **AI Agent** | LangGraph (`StateGraph`, `MemorySaver`), LangChain (`@tool`), `langchain-google-genai` |
+| **Database** | PostgreSQL |
 | **Email Backend** | Django Core Mail (`send_mail`) |
-| **Asset Delivery** | WhiteNoise |
 
 ---
 
-## Preview
+## 🔑 Demo Credentials
 
-<p align="center">
-  <img src="screenshots/crm-admin.jpg" width="48%"/>
-  <img src="screenshots/crm-sales.jpg" width="48%"/>
-</p>
+Sign in on the React Sign-In page (`http://localhost:5173/login`) using the one-click demo cards or enter credentials manually:
 
-<p align="center">
-  <img src="screenshots/customers-list.jpg" width="48%"/>
-  <img src="screenshots/leads-list.jpg" width="48%"/>
-</p>
-
-<p align="center">
-  <img src="screenshots/send-email.jpg" width="48%"/>
-</p>
+| Role | Username | Password | Access Scope |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `Admin` | `Dhurka@345` | Full CRM & AI Agent access |
+| **Sales** | `Radhi` | `Radhi@345` | Assigned leads, follow-ups, email & scoped AI Agent |
 
 ---
 
 ## 🚀 Quick Start
 
-### 1. Clone & Setup Virtual Environment
-```bash
-git clone https://github.com/yourusername/crm_project.git
-cd crm_project
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
-```
+### 1. Backend Setup (Django API on Port `8000`)
 
-### 2. Install Dependencies
-```bash
+```powershell
+# Activate virtual environment
+.\venv\Scripts\activate
+
+# Install Python dependencies
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
-Create a `.env` file in the root directory:
+Ensure `.env` exists in the project root:
 ```env
 SECRET_KEY=your_secret_key_here
 DEBUG=True
 DATABASE_URL=postgres://user:password@localhost:5432/crm_db
+GEMINI_API_KEY=your_gemini_api_key
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 DEFAULT_FROM_EMAIL=noreply@pulse-crm.local
 ```
 
-### 4. Run Migrations & Start Server
-```bash
+Run migrations and start the Django API server:
+```powershell
 python manage.py migrate
-python manage.py createsuperuser
-python manage.py runserver
+python manage.py runserver 8000
 ```
-Visit `http://127.0.0.1:8000/` in your browser.
+
+### 2. Frontend Setup (React + Vite on Port `5173`)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in your browser. All `/api/*` requests are proxied automatically to `http://127.0.0.1:8000`.
 
 ---
 
-## 🔌 API Endpoints
+## 🧪 Running Tests
 
-All API routes require standard Django session or basic authentication:
+```powershell
+.\venv\Scripts\python.exe manage.py test crm_app --noinput -v 2
+```
 
-* `GET /crm/api/customers/` — List & search customers
-* `POST /crm/api/customers/` — Create customer
-* `GET|PUT|DELETE /crm/api/customers/{id}/` — Customer detail operations
-* `GET /crm/api/leads/` — List & filter pipeline leads
-* `POST /crm/api/leads/` — Create new lead
-* `GET|PUT|DELETE /crm/api/leads/{id}/` — Lead detail operations
+To verify the React production bundle:
+```powershell
+cd frontend
+npm run build
+```
+
+---
+
+## 🔌 REST & Agent API Endpoints
+
+All routes except `/api/auth/login/`, `/api/auth/register/`, and `/api/auth/refresh/` require a valid JWT `Authorization: Bearer <token>` header:
+
+* `POST /api/auth/login/` — Sign in and obtain JWT access/refresh tokens + user role
+* `POST /api/auth/register/` — Register a new Sales account
+* `GET /api/auth/me/` — Get authenticated user & role (`admin` / `sales`)
+* `GET /api/dashboard/` — Role-scoped KPI metrics & upcoming follow-ups
+* `GET|POST /api/customers/` & `GET|PATCH|DELETE /api/customers/{id}/` — Customer directory (writes restricted to Admin)
+* `GET /api/customers/{id}/dossier/` — Customer profile with role-filtered leads & follow-ups
+* `GET|POST /api/leads/` & `GET|PATCH|DELETE /api/leads/{id}/` — Role-scoped lead pipeline
+* `GET|POST /api/followups/` & `GET|PATCH|DELETE /api/followups/{id}/` — Role-scoped follow-ups
+* `POST /api/email/send/` — Send email to a customer
+* `POST /api/agent/chat/` — Send a prompt to the LangGraph CRM AI Agent
+* `POST /api/agent/reset/` — Start a fresh conversation thread

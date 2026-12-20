@@ -1,361 +1,357 @@
-from django.http import HttpResponse
-from django.shortcuts import render,redirect
-from .models import Customer,Lead,FollowUp
-from .forms import CustomerForm, LeadForm, FollowUpForm, SendEmailForm 
-from django.contrib.auth.models import User
-from django.contrib.auth import authenticate,login,logout
-from django.contrib.auth.decorators import login_required
-from django.db.models import Q, Sum
-from django.contrib import messages 
-from rest_framework import viewsets
-from rest_framework.permissions import IsAuthenticated
-from .serializers import CustomerSerializer,LeadSerializer
-from rest_framework import filters 
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-from django.core.mail import send_mail
+import re
+import uuid
+
 from django.conf import settings
+from django.contrib.auth import authenticate
+from django.contrib.auth.models import User
+from django.core.mail import send_mail
+from django.db.models import Sum
 from django.utils import timezone
+from rest_framework import filters, status, viewsets
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
 
-@login_required
-def customer_list(request):
-    customers = Customer.objects.all().order_by('-created_at')
-    is_admin = request.user.is_superuser
-    search_query = request.GET.get("search")
-    status_query = request.GET.get("status")
+from .crm_agent import get_user_role, run_crm_agent
+from .models import Customer, FollowUp, Lead
+from .serializers import (
+    CustomerSerializer,
+    FollowUpSerializer,
+    LeadSerializer,
+    UserSummarySerializer,
+)
 
-    if search_query:
-        customers = customers.filter(
-            Q(name__icontains=search_query) | Q(email__icontains=search_query) | Q(phone__icontains=search_query)
-        )
 
-    if status_query:
-        customers = customers.filter(status=status_query)
+class IsAdminOrReadOnly(BasePermission):
+    """Allow authenticated users to read; restrict writes to Admin (superuser)."""
 
-    return render(request, "customer/customer_list.html", {
-        "customers": customers, 
-        "is_admin": is_admin,
-        "search_query": search_query,
-        "status_query": status_query
-    })
+    def has_permission(self, request, view):
+        if not request.user or not request.user.is_authenticated:
+            return False
+        if request.method in ("GET", "HEAD", "OPTIONS"):
+            return True
+        return bool(request.user.is_superuser)
 
-@login_required
-def add_customer(request):
-    form = CustomerForm()
 
-    if request.method == "POST":
-        form = CustomerForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request,"Customer added successfully")
-            return redirect("customer-list")
-
-    return render(request,"customer/add_customer.html",{"form":form})
-
-@login_required
-def customer_profile(request, pk):
-    customer = Customer.objects.get(id=pk)
-    leads = Lead.objects.filter(customer=customer)
-    followups = FollowUp.objects.filter(lead__customer=customer)
-
-    context = {
-        'customer': customer,
-        'leads': leads,
-        'followups': followups
+def _auth_payload(user: User) -> dict:
+    refresh = RefreshToken.for_user(user)
+    return {
+        "access": str(refresh.access_token),
+        "refresh": str(refresh),
+        "user": UserSummarySerializer(user).data,
     }
 
-    return render(request,'customer/customer_profile.html',context)
-    
-@login_required
-def update_customer(request,pk):
-    customer = Customer.objects.get(id=pk)
-    form = CustomerForm(instance=customer)
 
-    if request.method == "POST":
-        form = CustomerForm(request.POST,instance=customer)
-        if form.is_valid():
-            form.save()
-            messages.success(request,"Customer updated successfully")
-            return redirect("customer-list")
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def login_api(request):
+    username = (request.data.get("username") or "").strip()
+    password = request.data.get("password") or ""
+    if not username or not password:
+        return Response(
+            {"detail": "Username and password are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
 
-    return render(request,"customer/update_customer.html",{"form":form})
+    user = authenticate(request, username=username, password=password)
+    if user is None:
+        return Response(
+            {"detail": "Invalid username or password."},
+            status=status.HTTP_401_UNAUTHORIZED,
+        )
 
-@login_required
-def delete_customer(request,pk):
-    customer = Customer.objects.get(id=pk)
+    return Response(_auth_payload(user))
 
-    if request.method == "POST":
-        customer.delete()
-        messages.success(request,"Customer deleted successfully")
-        return redirect("customer-list")
 
-    return render(request,"customer/delete_customer.html",{"customer":customer})
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def register_api(request):
+    username = (request.data.get("username") or "").strip()
+    password = request.data.get("password") or ""
+    password2 = request.data.get("password2") or ""
 
-@login_required
-def dashboard(request):
+    if not username or not password:
+        return Response(
+            {"detail": "Username and password are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if User.objects.filter(username__iexact=username).exists():
+        return Response({"detail": "Username already exists."}, status=status.HTTP_400_BAD_REQUEST)
+    if password != password2:
+        return Response({"detail": "Passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
+    if len(password) < 6:
+        return Response(
+            {"detail": "Password must be at least 6 characters long."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not re.search(r"[A-Z]", password):
+        return Response(
+            {"detail": "Password must contain at least one uppercase letter."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not re.search(r"[0-9]", password):
+        return Response(
+            {"detail": "Password must contain at least one number."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    if not re.search(r"[!@#$%^&*]", password):
+        return Response(
+            {"detail": "Password must contain at least one special character (!@#$%^&*)."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user = User.objects.create_user(username=username, password=password)
+    return Response(_auth_payload(user), status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def me_api(request):
+    return Response(UserSummarySerializer(request.user).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def users_list_api(request):
+    if request.user.is_superuser:
+        users = User.objects.all().order_by("username")
+    else:
+        users = User.objects.filter(id=request.user.id)
+    return Response(UserSummarySerializer(users, many=True).data)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def dashboard_api(request):
     is_admin = request.user.is_superuser
+    role = get_user_role(request.user)
+
     if is_admin:
         total_customers = Customer.objects.count()
-
-        total_leads = Lead.objects.count()
-
-        won_leads = Lead.objects.filter(status="Won").count()
-        lost_leads = Lead.objects.filter(status="Lost").count()
-
-        active_followups = FollowUp.objects.filter(
-            completed=False
-        ).count()
-
-        potential_revenue = Lead.objects.aggregate(
-            total=Sum('expected_value')
-        )['total'] or 0
-    
+        leads_qs = Lead.objects.select_related("customer", "assigned_to").all()
+        followups_qs = FollowUp.objects.select_related("lead__customer").filter(completed=False)
     else:
-        total_customers = 0
-        total_leads = Lead.objects.filter(assigned_to=request.user).count()
-        won_leads = Lead.objects.filter(assigned_to=request.user,status="Won").count()
-        lost_leads = Lead.objects.filter(assigned_to=request.user,status="Lost").count()
-
-        active_followups = FollowUp.objects.filter(
-            lead__assigned_to=request.user,
-            completed=False
-        ).count()
-
-        potential_revenue = Lead.objects.filter(assigned_to=request.user).aggregate(
-            total=Sum('expected_value')
-        )['total'] or 0
-
-    context = {
-        "is_admin":is_admin,
-        "total_customers":total_customers,
-        "total_leads":total_leads,
-        "won_leads":won_leads,
-        "lost_leads":lost_leads,
-        'active_followups':active_followups,
-        'potential_revenue':potential_revenue,
-    }
-
-    return render(request,"dashboard/dashboard.html",context)
-
-def register_view(request):
-    if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
-        password2 = request.POST['password2']
-
-        if User.objects.filter(username=username).exists():
-            messages.error(request,"Username Exists")
-            return redirect('register')
-
-        if password != password2:
-            messages.error(request,"Passwords do not match")
-            return redirect('register')
-            
-        import re
-        if len(password) < 6:
-            messages.error(request, "Password must be at least 6 characters long")
-            return redirect('register')
-        if not re.search(r'[A-Z]', password):
-            messages.error(request, "Password must contain at least one uppercase letter")
-            return redirect('register')
-        if not re.search(r'[0-9]', password):
-            messages.error(request, "Password must contain at least one number")
-            return redirect('register')
-        if not re.search(r'[!@#$%^&*]', password):
-            messages.error(request, "Password must contain at least one special character (!@#$%^&*)")
-            return redirect('register')
-
-        User.objects.create_user(username=username,password=password)
-        messages.success(request,"Registration Successfully")
-        return redirect("login")
-
-    return render(request,"register.html")
-
-def login_view(request):
-    if request.method == "POST":
-        username = request.POST['username']
-        password = request.POST['password']
-
-        user = authenticate(request,username=username,password=password)
-        if user is not None:
-            login(request,user)
-            return redirect("customer-list")
-
-    return render(request,"login.html")
-
-def logout_view(request):
-    logout(request)
-    return redirect("login")
-
-@login_required
-def lead_list(request):
-    if request.user.is_superuser:
-        leads = Lead.objects.all().order_by('-created_at')
-    else:
-        leads = Lead.objects.filter(assigned_to=request.user).order_by('-created_at')
-        
-    is_admin = request.user.is_superuser
-    
-    search_query = request.GET.get("search")
-    status_query = request.GET.get("status")
-
-    if search_query:
-        leads = leads.filter(
-            Q(customer__name__icontains=search_query) | Q(assigned_to__username__icontains=search_query)
+        total_customers = Customer.objects.count()
+        leads_qs = Lead.objects.select_related("customer", "assigned_to").filter(
+            assigned_to=request.user
         )
-        
-    if status_query:
-        leads = leads.filter(status=status_query)
+        followups_qs = FollowUp.objects.select_related("lead__customer").filter(
+            lead__assigned_to=request.user, completed=False
+        )
 
-    return render(request, "lead/lead-list.html", {
-        'leads': leads, 
-        "is_admin": is_admin,
-        "search_query": search_query,
-        "status_query": status_query
-    })
+    total_leads = leads_qs.count()
+    won_leads = leads_qs.filter(status="Won").count()
+    lost_leads = leads_qs.filter(status="Lost").count()
+    active_followups = followups_qs.count()
+    potential_revenue = leads_qs.aggregate(total=Sum("expected_value"))["total"] or 0
 
-@login_required
-def add_lead(request):
-    form = LeadForm()
+    return Response(
+        {
+            "is_admin": is_admin,
+            "role": role,
+            "username": request.user.username,
+            "total_customers": total_customers,
+            "total_leads": total_leads,
+            "won_leads": won_leads,
+            "lost_leads": lost_leads,
+            "active_followups": active_followups,
+            "potential_revenue": float(potential_revenue),
+            "recent_leads": LeadSerializer(leads_qs.order_by("-created_at")[:5], many=True).data,
+            "pending_followups": FollowUpSerializer(
+                followups_qs.order_by("Followup_date")[:5], many=True
+            ).data,
+        }
+    )
 
-    if request.method == "POST":
-        form = LeadForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request,"Lead Created")
-        return redirect("lead-list")
-
-    return render(request,"lead/add_lead.html",{"form":form})
-
-@login_required
-def update_lead(request,pk):
-    lead = Lead.objects.get(id=pk)
-    form = LeadForm(instance=lead)
-
-    if request.method == "POST":
-        form = LeadForm(request.POST,instance=lead)
-        if form.is_valid():
-            form.save()
-            return redirect("lead-list")
-
-    return render(request,"lead/update_lead.html",{"form":form})
-
-@login_required
-def delete_lead(request,pk):
-    lead = Lead.objects.get(id=pk)
-
-    if request.method == "POST":
-        lead.delete()
-        return redirect("lead-list")
-
-    return render(request,"lead/delete_lead.html",{"lead":lead})
-
-@login_required
-def add_followup(request):
-    form = FollowUpForm()
-
-    if request.method == "POST":
-        form = FollowUpForm(request.POST)
-        if form.is_valid():
-            form.save()
-            messages.success(request,"Followup Added")
-            return redirect("lead-list")
-
-    return render(request,"followup/add_followup.html",{"form":form})
 
 class CustomerViewSet(viewsets.ModelViewSet):
-    queryset = Customer.objects.all()
+    queryset = Customer.objects.all().order_by("-created_at")
     serializer_class = CustomerSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAdminOrReadOnly]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["name", "email", "phone", "company", "city"]
+    ordering_fields = ["name", "created_at"]
 
-    filter_backends = [
-        filters.SearchFilter,
-        filters.OrderingFilter
-    ]
+    def get_queryset(self):
+        qs = super().get_queryset()
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+        return qs
 
-    search_fields = [
-        "name","email","phone"
-    ]
-    
-    ordering_fields = [
-        "name","created_at"
-    ]
+    @action(detail=True, methods=["get"])
+    def dossier(self, request, pk=None):
+        customer = self.get_object()
+        leads_qs = Lead.objects.filter(customer=customer).select_related("customer", "assigned_to")
+        if not request.user.is_superuser:
+            leads_qs = leads_qs.filter(assigned_to=request.user)
+        followups_qs = FollowUp.objects.filter(lead__in=leads_qs).select_related(
+            "lead__customer", "lead__assigned_to"
+        )
+        return Response(
+            {
+                "customer": CustomerSerializer(customer).data,
+                "leads": LeadSerializer(leads_qs.order_by("-created_at"), many=True).data,
+                "followups": FollowUpSerializer(
+                    followups_qs.order_by("-Followup_date", "-created_at"), many=True
+                ).data,
+            }
+        )
+
 
 class LeadViewSet(viewsets.ModelViewSet):
-    queryset = Lead.objects.all()
     serializer_class = LeadSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["customer__name", "assigned_to__username", "status"]
+    ordering_fields = ["expected_value", "created_at"]
 
-@login_required
-def send_email_view(request):
-    selected_customer_id = request.GET.get('customer_id') or request.POST.get('customer')
-    selected_lead_id = request.GET.get('lead_id')
+    def get_queryset(self):
+        qs = Lead.objects.select_related("customer", "assigned_to").order_by("-created_at")
+        if not self.request.user.is_superuser:
+            qs = qs.filter(assigned_to=self.request.user)
+        status_filter = self.request.query_params.get("status")
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+        return qs
 
-    initial_data = {}
-    selected_customer = None
+    def perform_create(self, serializer):
+        if self.request.user.is_superuser:
+            serializer.save()
+        else:
+            requested_assignee = serializer.validated_data.get("assigned_to")
+            if requested_assignee and requested_assignee != self.request.user:
+                raise PermissionDenied("Sales users can only assign leads to themselves.")
+            serializer.save(assigned_to=self.request.user)
 
-    if selected_lead_id:
-        try:
-            lead = Lead.objects.select_related('customer').get(id=selected_lead_id)
-            selected_customer = lead.customer
-            initial_data['customer'] = selected_customer.id
-            initial_data['recipient_email'] = selected_customer.email
-            initial_data['subject'] = f"Following up regarding {selected_customer.company or 'our partnership'}"
-        except Lead.DoesNotExist:
-            pass
-    elif selected_customer_id:
-        try:
-            selected_customer = Customer.objects.get(id=selected_customer_id)
-            initial_data['customer'] = selected_customer.id
-            initial_data['recipient_email'] = selected_customer.email
-            initial_data['subject'] = f"Update from PulseCRM Team - {selected_customer.company or selected_customer.name}"
-        except Customer.DoesNotExist:
-            pass
+    def perform_update(self, serializer):
+        lead = self.get_object()
+        if not self.request.user.is_superuser:
+            if lead.assigned_to != self.request.user:
+                raise PermissionDenied("You can only update leads assigned to you.")
+            serializer.save(assigned_to=self.request.user)
+        else:
+            serializer.save()
 
-    if request.method == "POST":
-        form = SendEmailForm(request.POST)
-        if form.is_valid():
-            customer = form.cleaned_data.get('customer')
-            recipient_email = form.cleaned_data.get('recipient_email')
-            subject = form.cleaned_data.get('subject')
-            message = form.cleaned_data.get('message')
-            log_followup = form.cleaned_data.get('log_followup')
+    def perform_destroy(self, instance):
+        if not self.request.user.is_superuser:
+            raise PermissionDenied("Only Admin users can delete leads.")
+        instance.delete()
 
-            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@pulse-crm.local')
 
-            try:
-                send_mail(
-                    subject=subject,
-                    message=message,
-                    from_email=from_email,
-                    recipient_list=[recipient_email],
-                    fail_silently=False
-                )
+class FollowUpViewSet(viewsets.ModelViewSet):
+    serializer_class = FollowUpSerializer
+    permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ["lead__customer__name", "notes"]
+    ordering_fields = ["Followup_date", "created_at"]
 
-                if log_followup and customer:
-                    lead = Lead.objects.filter(customer=customer).order_by('-created_at').first()
-                    if lead:
-                        FollowUp.objects.create(
-                            lead=lead,
-                            Followup_date=timezone.now().date(),
-                            notes=f"Sent email: '{subject}'",
-                            completed=True
-                        )
+    def get_queryset(self):
+        qs = FollowUp.objects.select_related("lead__customer", "lead__assigned_to").order_by(
+            "completed", "Followup_date", "-created_at"
+        )
+        if not self.request.user.is_superuser:
+            qs = qs.filter(lead__assigned_to=self.request.user)
+        return qs
 
-                messages.success(request, f"Email sent successfully to {recipient_email}!")
-                return redirect('customer-list')
-            except Exception as e:
-                messages.error(request, f"Failed to send email: {str(e)}")
-    else:
-        form = SendEmailForm(initial=initial_data)
+    def perform_create(self, serializer):
+        lead = serializer.validated_data["lead"]
+        if not self.request.user.is_superuser and lead.assigned_to != self.request.user:
+            raise PermissionDenied("You can only add follow-ups to leads assigned to you.")
+        serializer.save()
 
-    customers = Customer.objects.all().order_by('name')
-    leads = Lead.objects.all().select_related('customer').order_by('-created_at')
+    def perform_update(self, serializer):
+        followup = self.get_object()
+        if not self.request.user.is_superuser and followup.lead.assigned_to != self.request.user:
+            raise PermissionDenied("You can only update follow-ups on your assigned leads.")
+        serializer.save()
 
-    return render(request, "email/send_email.html", {
-        "form": form,
-        "customers": customers,
-        "leads": leads,
-        "selected_customer": selected_customer,
-    })
+    def perform_destroy(self, instance):
+        if not self.request.user.is_superuser and instance.lead.assigned_to != self.request.user:
+            raise PermissionDenied("You can only delete follow-ups on your assigned leads.")
+        instance.delete()
 
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def send_email_api(request):
+    customer_id = request.data.get("customer_id")
+    recipient_email = (request.data.get("recipient_email") or "").strip()
+    subject = (request.data.get("subject") or "").strip()
+    message = (request.data.get("message") or "").strip()
+    log_followup = bool(request.data.get("log_followup", False))
+
+    customer = None
+    if customer_id:
+        customer = Customer.objects.filter(id=customer_id).first()
+        if not customer:
+            return Response({"detail": "Selected customer not found."}, status=status.HTTP_404_NOT_FOUND)
+        if not recipient_email:
+            recipient_email = customer.email
+
+    if not recipient_email or not subject or not message:
+        return Response(
+            {"detail": "recipient_email, subject, and message are required."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@pulse-crm.local")
+    try:
+        send_mail(
+            subject=subject,
+            message=message,
+            from_email=from_email,
+            recipient_list=[recipient_email],
+            fail_silently=False,
+        )
+    except Exception as exc:
+        return Response(
+            {"detail": f"Failed to send email: {str(exc)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    followup_created = False
+    if log_followup and customer:
+        lead_qs = Lead.objects.filter(customer=customer).order_by("-created_at")
+        if not request.user.is_superuser:
+            lead_qs = lead_qs.filter(assigned_to=request.user)
+        lead = lead_qs.first()
+        if lead:
+            FollowUp.objects.create(
+                lead=lead,
+                Followup_date=timezone.now().date(),
+                notes=f"Sent email: '{subject}'",
+                completed=True,
+            )
+            followup_created = True
+
+    return Response(
+        {
+            "ok": True,
+            "message": f"Email sent successfully to {recipient_email}.",
+            "recipient_email": recipient_email,
+            "followup_created": followup_created,
+        }
+    )
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def crm_agent_chat_api(request):
+    user_message = (request.data.get("message") or "").strip()
+    if not user_message:
+        return Response({"ok": False, "error": "Please enter a message."}, status=status.HTTP_400_BAD_REQUEST)
+
+    thread_id = (request.data.get("thread_id") or "").strip() or uuid.uuid4().hex[:12]
+    result = run_crm_agent(request.user, user_message, thread_id=thread_id)
+    if not result.get("ok"):
+        return Response(result, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    return Response(result)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def crm_agent_reset_api(request):
+    return Response({"ok": True, "thread_id": uuid.uuid4().hex[:12]})

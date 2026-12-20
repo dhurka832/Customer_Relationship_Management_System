@@ -4,9 +4,15 @@ Django
 django-crispy-forms
 django-filter
 djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
 gunicorn
 psycopg2-binary
 python-decouple
 sqlparse
 whitenoise
 google-genai
+langchain
+langgraph
+langchain-google-genai
+langchain-core
