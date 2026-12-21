@@ -9,5 +9,6 @@ django-cors-headers
 gunicorn
 psycopg2-binary
 python-decouple
+python-dotenv
 sqlparse
 whitenoise

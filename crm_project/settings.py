@@ -161,4 +161,3 @@ EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default=EMAIL_HOST_USER or "noreply@pulse-crm.local")
 EMAIL_TIMEOUT = config("EMAIL_TIMEOUT", default=15, cast=int)
 
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
