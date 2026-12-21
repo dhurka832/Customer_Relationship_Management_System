@@ -15,6 +15,9 @@ from datetime import timedelta
 import os
 from decouple import config
 import dj_database_url
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,9 +26,9 @@ SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG",default=False,cast=bool)
 
 ALLOWED_HOSTS = [
-    ".onrender.com",
     "localhost",
-    "127.0.0.1"
+    "127.0.0.1",
+    ".onrender.com",
 ]
 
 INSTALLED_APPS = [
@@ -45,7 +48,6 @@ INSTALLED_APPS = [
 
 LOGIN_URL = 'login'
 
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
@@ -59,22 +61,13 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in config(
-        "CORS_ALLOWED_ORIGINS",
-        default="http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
+   "https://customer-relationship-management-system-q5k5.onrender.com"
 ]
+
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in config(
-        "CSRF_TRUSTED_ORIGINS",
-        default="http://localhost:5173,http://127.0.0.1:5173",
-    ).split(",")
-    if origin.strip()
+    "https://*.onrender.com",
 ]
 
 REST_FRAMEWORK = {
@@ -117,7 +110,9 @@ TEMPLATES = [
 WSGI_APPLICATION = 'crm_project.wsgi.application'
 
 DATABASES = {
-    "default": dj_database_url.parse(config("DATABASE_URL"))
+    "default": dj_database_url.config(
+        default=os.environ.get("DATABASE_URL")
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -156,8 +151,6 @@ CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 
 CRISPY_TEMPLATE_PACK = "bootstrap5"
 
-
-# Email Configuration (Gmail SMTP)
 EMAIL_BACKEND = config("EMAIL_BACKEND", default="django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = config("EMAIL_HOST", default="smtp.gmail.com")
 EMAIL_PORT = config("EMAIL_PORT", default=587, cast=int)
