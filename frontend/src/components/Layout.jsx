@@ -9,7 +9,6 @@ import {
   Mail,
   Menu,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   Users,
   X,
@@ -24,13 +23,7 @@ const navGroups = [
       { to: '/customers', label: 'Customers', icon: Users },
       { to: '/leads', label: 'Leads & Pipeline', icon: GitBranch },
       { to: '/followups', label: 'Follow-Ups', icon: CalendarCheck },
-    ],
-  },
-  {
-    label: 'Communication & AI',
-    items: [
-      { to: '/email', label: 'Send Email', icon: Mail },
-      { to: '/agent', label: 'CRM AI Agent', icon: Sparkles, highlight: true },
+      { to: '/email', label: 'Send Email', icon: Mail, highlight: true },
     ],
   },
 ];
@@ -69,11 +62,8 @@ export default function Layout() {
             <div>
               <div className="flex items-center gap-2 font-extrabold tracking-tight text-white">
                 <span>CRM</span>
-                <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300 ring-1 ring-indigo-400/30">
-                  AI
-                </span>
               </div>
-              <p className="text-[11px] text-slate-400">LangGraph Edition</p>
+              <p className="text-[11px] text-slate-400">Simplified Edition</p>
             </div>
           </div>
           <button
@@ -114,8 +104,8 @@ export default function Layout() {
                         <span>{item.label}</span>
                       </span>
                       {item.highlight && (
-                        <span className="rounded-full bg-violet-500/25 px-2 py-0.5 text-[10px] font-bold text-violet-200">
-                          Agent
+                        <span className="rounded-full bg-indigo-500/25 px-2 py-0.5 text-[10px] font-bold text-indigo-200">
+                          SMTP
                         </span>
                       )}
                     </NavLink>
@@ -152,7 +142,7 @@ export default function Layout() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur-md sm:px-8">
+        <header className="sticky top-0 z-25 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur-md sm:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -162,10 +152,6 @@ export default function Layout() {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="hidden items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 sm:flex">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-              <span>Workspace Connected</span>
-            </div>
           </div>
 
           <div className="flex items-center gap-3">

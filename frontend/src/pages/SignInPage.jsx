@@ -19,7 +19,7 @@ const DEMO_ACCOUNTS = [
     role: 'Admin',
     username: 'Admin',
     password: 'Dhurka@345',
-    badge: 'Full CRM + Agent Access',
+    badge: 'Full CRM & SMTP Access',
     color: 'from-emerald-500/20 to-teal-500/10 border-emerald-400/30 text-emerald-200',
     icon: ShieldCheck,
   },
@@ -27,7 +27,7 @@ const DEMO_ACCOUNTS = [
     role: 'Sales',
     username: 'Radhi',
     password: 'Radhi@345',
-    badge: 'Assigned Pipeline + Agent',
+    badge: 'Assigned Pipeline & SMTP',
     color: 'from-sky-500/20 to-indigo-500/10 border-sky-400/30 text-sky-200',
     icon: UserCheck,
   },
@@ -90,21 +90,18 @@ export default function SignInPage() {
                 <Layers className="h-5 w-5" />
               </div>
               <span className="text-xl font-extrabold tracking-tight">CRM</span>
-              <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-indigo-300 ring-1 ring-indigo-400/30">
-                React + LangGraph
-              </span>
             </div>
 
             <h1 className="mt-8 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
               Close deals faster with{' '}
               <span className="bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">
-                role-aware AI.
+                simple workflows.
               </span>
             </h1>
 
             <p className="mt-4 text-sm leading-relaxed text-slate-400">
-              Unified React workspace for customer dossiers, pipeline deals, follow-ups, and an
-              authenticated LangGraph CRM agent with strict Admin &amp; Sales role enforcement.
+              Unified React workspace for customer dossiers, pipeline deals, follow-ups, and direct
+              SMTP email outreach with Admin &amp; Sales role enforcement.
             </p>
 
             {/* Demo Credentials Panel */}
@@ -148,7 +145,7 @@ export default function SignInPage() {
 
           <div className="mt-8 flex items-center gap-2 text-xs text-slate-400">
             <Sparkles className="h-4 w-4 text-indigo-400" />
-            <span>Sign in is required before accessing the CRM AI Agent or customer records.</span>
+            <span>Sign in is required before accessing customer records or sending emails.</span>
           </div>
         </div>
 

@@ -6,7 +6,7 @@ import {
   CheckCircle2,
   DollarSign,
   GitBranch,
-  Sparkles,
+  Mail,
   TrendingUp,
   Users,
   XCircle,
@@ -109,18 +109,18 @@ export default function DashboardPage() {
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             {isAdmin
-              ? 'Full organization pipeline, customer directory, and AI CRM automation.'
-              : 'Your assigned sales pipeline, scheduled follow-ups, and AI assistant.'}
+              ? 'Full organization pipeline, customer directory, and SMTP outreach.'
+              : 'Your assigned sales pipeline, scheduled follow-ups, and SMTP outreach.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            to="/agent"
+            to="/email"
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/25 transition hover:brightness-110"
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Open CRM AI Agent</span>
+            <Mail className="h-4 w-4" />
+            <span>Send Email</span>
           </Link>
           <Link
             to="/leads"

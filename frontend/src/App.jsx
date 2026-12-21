@@ -1,9 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './AuthContext';
 import Layout from './components/Layout';
-import AgentPage from './pages/AgentPage';
 import CustomersPage from './pages/CustomersPage';
 import DashboardPage from './pages/DashboardPage';
+import EmailPage from './pages/EmailPage';
 import FollowUpsPage from './pages/FollowUpsPage';
 import LeadsPage from './pages/LeadsPage';
 import SignInPage from './pages/SignInPage';
@@ -57,7 +57,6 @@ export default function App() {
             <Route path="leads" element={<LeadsPage />} />
             <Route path="followups" element={<FollowUpsPage />} />
             <Route path="email" element={<EmailPage />} />
-            <Route path="agent" element={<AgentPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/login" replace />} />
         </Routes>

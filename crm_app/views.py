@@ -1,10 +1,11 @@
 import re
-import uuid
-
+import smtplib
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
+from django.core.validators import validate_email
 from django.db.models import Sum
 from django.utils import timezone
 from rest_framework import filters, status, viewsets
@@ -14,7 +15,6 @@ from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .crm_agent import get_user_role, run_crm_agent
 from .models import Customer, FollowUp, Lead
 from .serializers import (
     CustomerSerializer,
@@ -33,6 +33,11 @@ class IsAdminOrReadOnly(BasePermission):
         if request.method in ("GET", "HEAD", "OPTIONS"):
             return True
         return bool(request.user.is_superuser)
+
+
+def get_user_role(user: User) -> str:
+    """Return 'admin' for superusers and 'sales' for standard sales reps."""
+    return "admin" if user.is_superuser else "sales"
 
 
 def _auth_payload(user: User) -> dict:
@@ -128,18 +133,12 @@ def dashboard_api(request):
     is_admin = request.user.is_superuser
     role = get_user_role(request.user)
 
-    if is_admin:
-        total_customers = Customer.objects.count()
-        leads_qs = Lead.objects.select_related("customer", "assigned_to").all()
-        followups_qs = FollowUp.objects.select_related("lead__customer").filter(completed=False)
-    else:
-        total_customers = Customer.objects.count()
-        leads_qs = Lead.objects.select_related("customer", "assigned_to").filter(
-            assigned_to=request.user
-        )
-        followups_qs = FollowUp.objects.select_related("lead__customer").filter(
-            lead__assigned_to=request.user, completed=False
-        )
+    total_customers = Customer.objects.count()
+    leads_qs = Lead.objects.select_related("customer", "assigned_to").all()
+    followups_qs = FollowUp.objects.select_related("lead__customer").filter(completed=False)
+    if not is_admin:
+        leads_qs = leads_qs.filter(assigned_to=request.user)
+        followups_qs = followups_qs.filter(lead__assigned_to=request.user)
 
     total_leads = leads_qs.count()
     won_leads = leads_qs.filter(status="Won").count()
@@ -297,7 +296,30 @@ def send_email_api(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@pulse-crm.local")
+    try:
+        validate_email(recipient_email)
+    except ValidationError:
+        return Response(
+            {"detail": "Please provide a valid recipient email address."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    email_backend = getattr(settings, "EMAIL_BACKEND", "")
+    host_user = (getattr(settings, "EMAIL_HOST_USER", "") or "").strip()
+    host_password = (getattr(settings, "EMAIL_HOST_PASSWORD", "") or "").strip()
+
+    if "smtp" in email_backend.lower() and (not host_user or not host_password):
+        return Response(
+            {
+                "detail": (
+                    "SMTP credentials are missing. Set EMAIL_HOST_USER and a 16-character "
+                    "Gmail App Password in EMAIL_HOST_PASSWORD inside your .env file, then restart Django."
+                )
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+    from_email = host_user or getattr(settings, "DEFAULT_FROM_EMAIL", "noreply@pulse-crm.local")
     try:
         send_mail(
             subject=subject,
@@ -305,6 +327,27 @@ def send_email_api(request):
             from_email=from_email,
             recipient_list=[recipient_email],
             fail_silently=False,
+        )
+    except smtplib.SMTPAuthenticationError:
+        return Response(
+            {
+                "detail": (
+                    "SMTP authentication failed (535). For Gmail, enable 2-Step Verification and "
+                    "use a 16-character App Password in EMAIL_HOST_PASSWORD."
+                )
+            },
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+    except smtplib.SMTPServerDisconnected:
+        return Response(
+            {
+                "detail": (
+                    "SMTP connection unexpectedly closed. Verify EMAIL_HOST_USER and your 16-character "
+                    "Gmail App Password in .env. If port 587 is blocked, try EMAIL_PORT=465 with "
+                    "EMAIL_USE_TLS=False and EMAIL_USE_SSL=True."
+                )
+            },
+            status=status.HTTP_502_BAD_GATEWAY,
         )
     except Exception as exc:
         return Response(
@@ -335,23 +378,3 @@ def send_email_api(request):
             "followup_created": followup_created,
         }
     )
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def crm_agent_chat_api(request):
-    user_message = (request.data.get("message") or "").strip()
-    if not user_message:
-        return Response({"ok": False, "error": "Please enter a message."}, status=status.HTTP_400_BAD_REQUEST)
-
-    thread_id = (request.data.get("thread_id") or "").strip() or uuid.uuid4().hex[:12]
-    result = run_crm_agent(request.user, user_message, thread_id=thread_id)
-    if not result.get("ok"):
-        return Response(result, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    return Response(result)
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def crm_agent_reset_api(request):
-    return Response({"ok": True, "thread_id": uuid.uuid4().hex[:12]})

@@ -126,15 +126,4 @@ export const crmApi = {
 
   sendEmail: (payload) =>
     apiRequest('/email/send/', { method: 'POST', body: JSON.stringify(payload) }),
-
-  agentChat: (message, threadId) =>
-    apiRequest('/agent/chat/', {
-      method: 'POST',
-      body: JSON.stringify({ message, thread_id: threadId }),
-    }),
-  agentReset: () =>
-    apiRequest('/agent/reset/', {
-      method: 'POST',
-      body: JSON.stringify({}),
-    }),
 };

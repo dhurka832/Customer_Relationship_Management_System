@@ -6,8 +6,6 @@ from .views import (
     CustomerViewSet,
     FollowUpViewSet,
     LeadViewSet,
-    crm_agent_chat_api,
-    crm_agent_reset_api,
     dashboard_api,
     login_api,
     me_api,
@@ -29,7 +27,5 @@ urlpatterns = [
     path("auth/users/", users_list_api, name="api-users"),
     path("dashboard/", dashboard_api, name="api-dashboard"),
     path("email/send/", send_email_api, name="api-send-email"),
-    path("agent/chat/", crm_agent_chat_api, name="crm-agent-chat"),
-    path("agent/reset/", crm_agent_reset_api, name="crm-agent-reset"),
     path("", include(router.urls)),
 ]

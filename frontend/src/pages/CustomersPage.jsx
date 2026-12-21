@@ -132,7 +132,7 @@ export default function CustomersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">
-            Customer Directory
+            Customers Directory
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Manage client accounts, inspect dossiers, and launch direct outreach.
