@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_BASE || '/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://crm-project-yfgt.onrender.com/api';
 
 const TOKEN_KEY = 'pulsecrm_access_token';
 const REFRESH_KEY = 'pulsecrm_refresh_token';

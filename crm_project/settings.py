@@ -61,7 +61,7 @@ MIDDLEWARE = [
 ]
 
 CORS_ALLOWED_ORIGINS = [
-   "https://customer-relationship-management-system-q5k5.onrender.com"
+   "https://crm-frontend-a58p.onrender.com"
 ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -139,7 +139,7 @@ USE_I18N = True
 
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
