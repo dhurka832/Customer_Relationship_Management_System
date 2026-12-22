@@ -20,7 +20,7 @@ def serve_react(request, path=""):
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/", include("crm_app.urls")),
+    path("api/", include("crm_app.api_urls")),
 
     re_path(r"^(?!api/|admin/).*", serve_react),
 ]
