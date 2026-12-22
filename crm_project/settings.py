@@ -46,8 +46,6 @@ INSTALLED_APPS = [
     'crm_app',
 ]
 
-LOGIN_URL = 'login'
-
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',

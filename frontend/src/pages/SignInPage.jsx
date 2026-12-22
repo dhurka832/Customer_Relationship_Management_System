@@ -79,6 +79,14 @@ export default function SignInPage() {
     }
   }
 
+  function switchMode(nextMode) {
+    setError('');
+    setUsername('');
+    setPassword('');
+    setPassword2('');
+    setMode(nextMode);
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 bg-[radial-gradient(ellipse_at_top_left,_rgba(99,102,241,0.22),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.14),_transparent_50%)] p-4 sm:p-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900/85 shadow-2xl backdrop-blur-xl lg:grid-cols-12">
@@ -250,10 +258,7 @@ export default function SignInPage() {
                 Don&apos;t have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => {
-                    setError('');
-                    setMode('register');
-                  }}
+                  onClick={() => switchMode('register')}
                   className="font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
                 >
                   Create account
@@ -264,10 +269,7 @@ export default function SignInPage() {
                 Already have an account?{' '}
                 <button
                   type="button"
-                  onClick={() => {
-                    setError('');
-                    setMode('login');
-                  }}
+                  onClick={() => switchMode('login')}
                   className="font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
                 >
                   Sign in
