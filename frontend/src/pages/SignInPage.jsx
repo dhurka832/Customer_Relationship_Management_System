@@ -4,34 +4,12 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  KeyRound,
   Layers,
   Lock,
-  ShieldCheck,
   Sparkles,
   User,
-  UserCheck,
 } from 'lucide-react';
 import { useAuth } from '../AuthContext';
-
-const DEMO_ACCOUNTS = [
-  {
-    role: 'Admin',
-    username: 'Admin',
-    password: 'Dhurka@345',
-    badge: 'Full CRM & SMTP Access',
-    color: 'from-emerald-500/20 to-teal-500/10 border-emerald-400/30 text-emerald-200',
-    icon: ShieldCheck,
-  },
-  {
-    role: 'Sales',
-    username: 'Radhi',
-    password: 'Radhi@345',
-    badge: 'Assigned Pipeline & SMTP',
-    color: 'from-sky-500/20 to-indigo-500/10 border-sky-400/30 text-sky-200',
-    icon: UserCheck,
-  },
-];
 
 export default function SignInPage() {
   const { login, register } = useAuth();
@@ -63,22 +41,6 @@ export default function SignInPage() {
     }
   }
 
-  async function handleDemoLogin(demo) {
-    setMode('login');
-    setUsername(demo.username);
-    setPassword(demo.password);
-    setError('');
-    setSubmitting(true);
-    try {
-      await login(demo.username, demo.password);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err.message || 'Demo login failed.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 bg-[radial-gradient(ellipse_at_top_left,_rgba(99,102,241,0.22),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(16,185,129,0.14),_transparent_50%)] p-4 sm:p-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-slate-900/85 shadow-2xl backdrop-blur-xl lg:grid-cols-12">
@@ -103,44 +65,6 @@ export default function SignInPage() {
               Unified React workspace for customer dossiers, pipeline deals, follow-ups, and direct
               SMTP email outreach with Admin &amp; Sales role enforcement.
             </p>
-
-            {/* Demo Credentials Panel */}
-            <div className="mt-7 rounded-2xl border border-white/10 bg-white/5 p-4">
-              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-300">
-                <KeyRound className="h-4 w-4" />
-                <span>Demo Credentials (Click to Sign In)</span>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                {DEMO_ACCOUNTS.map((demo) => {
-                  const Icon = demo.icon;
-                  return (
-                    <button
-                      key={demo.role}
-                      type="button"
-                      disabled={submitting}
-                      onClick={() => handleDemoLogin(demo)}
-                      className={`group flex w-full items-center justify-between rounded-xl border bg-gradient-to-r p-3.5 text-left transition hover:scale-[1.01] hover:brightness-110 disabled:opacity-60 ${demo.color}`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-black/25">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 text-sm font-bold text-white">
-                            <span>{demo.role} Role</span>
-                            <span className="rounded bg-white/15 px-1.5 py-0.5 font-mono text-[11px]">
-                              {demo.username} / {demo.password}
-                            </span>
-                          </div>
-                          <div className="mt-0.5 text-xs text-slate-300">{demo.badge}</div>
-                        </div>
-                      </div>
-                      <ArrowRight className="h-4 w-4 shrink-0 opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
           </div>
 
           <div className="mt-8 flex items-center gap-2 text-xs text-slate-400">
@@ -182,7 +106,7 @@ export default function SignInPage() {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Enter username (e.g. Admin or Radhi)"
+                  placeholder="Enter your username"
                   className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm font-medium text-slate-900 outline-none transition focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
                 />
               </div>

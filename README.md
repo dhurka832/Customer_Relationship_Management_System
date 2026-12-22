@@ -14,7 +14,7 @@ A clean, robust, and streamlined Customer Relationship Management (CRM) platform
   * Send professional emails to customers directly from the Send Email page or customer dossiers.
   * Automatically log sent emails as completed follow-ups on the customer's active lead.
   * Supports console backend for offline testing or real SMTP servers (Gmail, SendGrid, Mailgun, etc.).
-* **⚛️ Modern React.js SPA Frontend**: Built with Vite, React Router, Tailwind CSS, and Lucide icons, featuring protected routes and one-click Admin & Sales demo login on the Sign-In screen.
+* **⚛️ Modern React.js SPA Frontend**: Built with Vite, React Router, Tailwind CSS, and Lucide icons, featuring protected routes and JWT authentication.
 * **📊 Executive Dashboard & Pipeline**: Role-scoped KPI cards, conversion win-rate progress bar, customer dossiers, lead stage management, follow-up tracking, and direct SMTP email composer.
 
 ---
@@ -30,14 +30,13 @@ A clean, robust, and streamlined Customer Relationship Management (CRM) platform
 
 ---
 
-## 🔑 Demo Credentials
+## 🔑 Accounts & Roles
 
-Sign in on the React Sign-In page (`http://localhost:5173/login`) using the one-click demo cards or enter credentials manually:
-
-| Role | Username | Password | Access Scope |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `Admin` | `Dhurka@345` | Full CRM & Customer management |
-| **Sales** | `Radhi` | `Radhi@345` | Assigned leads, follow-ups, and SMTP email outreach |
+* Create an **Admin** account locally or on Render using:
+  ```powershell
+  python manage.py createsuperuser
+  ```
+* New users who sign up via the Register form on `/login` are automatically created with the **Sales** role.
 
 ---
 
